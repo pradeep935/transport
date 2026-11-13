@@ -9,7 +9,7 @@
     consent: { terms: false, privacy: false, communication: false },
     personal: { first: "", middle: "", last: "", photo: "", photoCapturedAt: "", dob: "", gender: "", father: "", current: "", permanent: "", sameAddress: false, permanentSame: false, state: "", city: "", pincode: "", currentState: "", currentCity: "", currentPincode: "", emergencyName: "", emergencyNumber: "", language: "English" },
     // Only the last 4 Aadhaar digits are ever persisted.
-    aadhaar: { method: "aadhaar", status: "idle", failedReason: "", consent: false, referenceId: "", last4: "", sentAt: 0, expiresIn: 0, resendIn: 0, verifiedAt: "", source: "", profile: null },
+    aadhaar: { front: "", back: "", method: "aadhaar", status: "idle", failedReason: "", consent: false, referenceId: "", last4: "", sentAt: 0, expiresIn: 0, resendIn: 0, verifiedAt: "", source: "", profile: null },
     kyc: { document: "", selfie: "", status: "pending", checkedAt: "", source: "" },
     dl: { number: "", dob: "", state: "", document: "", front: "", back: "", status: "unverified", result: null, checkedAt: "", source: "", method: "online", manualStatus: "draft", manualSubmittedAt: "", manual: { name: "", type: "", issueDate: "", validTransport: "", validNonTransport: "", expiry: "", state: "", authority: "", classes: "" } },
     operatingModel: "",

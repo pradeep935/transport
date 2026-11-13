@@ -150,8 +150,7 @@
     return `<span class="badge ${color}">${text}</span>`;
   }
   const driverGroups = [
-    ["Mobile", ["mobile", "mobile-otp"]],
-    ["Email", ["email", "email-otp"]],
+    ["Mobile & Email", ["mobile", "mobile-otp", "email", "email-otp"]],
     ["Password", ["password"]],
     ["Consent", ["consent"]],
     ["Personal", ["personal-details"]],
@@ -192,8 +191,7 @@
     });
   }
   const driverFlowRules = () => [
-    () => state.mobile.verified,
-    () => state.email.verified,
+    () => state.mobile.verified && state.email.verified,
     passwordValid,
     () => state.consent.terms && state.consent.privacy,
     () => !cfg.ENFORCE_PERSONAL_GATE || personalReady(),
@@ -393,12 +391,12 @@
   function renderDriver(step) {
     if (state.personal.language !== state.mobile.language) store.setByPath(state, "personal.language", state.mobile.language || "English");
     const back = "register/index.php";
+    if (step === "email") { location.replace(root("driver/mobile.php")); return ""; }
     const body = step === "mobile" ? mobileStep() : driverBody(step);
     return shell(driverWorkspace(step, body), { back, mainClass: "ws-shell", pageClass: "ws-page" });
   }
   const driverStepInfo = [
-    ["Mobile", "Verify phone number"],
-    ["Email", "Verify email address"],
+    ["Mobile & Email", "Verify phone & email"],
     ["Password", "Secure your account"],
     ["Consent", "Terms & preferences"],
     ["Personal Details", "Your basic information"],
@@ -408,8 +406,8 @@
   ];
   const mobileCopy = {
     English: {
-      title: "Verify your mobile number",
-      note: "We'll send a one-time password to verify your number.",
+      title: "Verify your mobile & email",
+      note: "We'll send one-time passwords to verify your mobile number and email address.",
       label: "Mobile Number",
       placeholder: "Enter 10-digit mobile number",
       send: "Send OTP",
@@ -467,14 +465,14 @@
   function mobileStep() {
     const t = mobileText();
     const number = String(state.mobile.number || "").replace(/\D/g, "").slice(0, 10);
-    return regMobileForm({ form: "mobile", codePath: "mobile.code", numberPath: "mobile.number", code: state.mobile.code, number, text: t });
+    return regMobileForm({ form: "mobile", codePath: "mobile.code", numberPath: "mobile.number", emailPath: "email.address", code: state.mobile.code, number, text: t });
   }
   // ---- Shared registration components: Driver and Transporter / Shipper onboarding use the same markup. ----
   function regTitle(icon, title, note) {
     return `<div class="ws-title"><span class="ws-title-icon">${icons[icon] || icons.phoneVerify}</span><div><h1>${title}</h1><p>${note}</p></div></div>`;
   }
   // Mobile number + country code + Send OTP. `form` names the submit handler; `extra` adds role-specific lines.
-  function regMobileForm({ form, codePath, numberPath, code, number, text: t, extra = "" }) {
+  function regMobileForm({ form, codePath, numberPath, emailPath = "", code, number, text: t, extra = "" }) {
     return `<div class="ws-title">
         <span class="ws-title-icon">${icons.phoneVerify}</span>
         <div><h1>${t.title}</h1><p>${t.note}</p></div>
@@ -488,7 +486,12 @@
             <input id="mobile-number" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="${t.placeholder}" data-field="${numberPath}" value="${esc(number)}" aria-describedby="mobile-number-error" aria-invalid="false" required>
           </div>
           <p class="field-error" id="mobile-number-error" aria-live="polite"></p>
-        </div>
+        </div>${emailPath ? `
+        <div class="ws-field">
+          <label for="mobile-email">Email Address</label>
+          <div class="ws-phone"><input id="mobile-email" type="email" autocomplete="email" placeholder="Enter your email address" data-field="${emailPath}" value="${esc(store.getByPath(state, emailPath) || "")}" aria-describedby="mobile-email-error" required></div>
+          <p class="field-error" id="mobile-email-error" aria-live="polite"></p>
+        </div>` : ""}
         <button class="ws-cta" type="submit"><span class="spinner" aria-hidden="true"></span><span class="ws-cta-label">${t.send}</span>${icons.arrowRight}</button>
         <p class="ws-secure">${icons.lockSmall}<span>${t.secure}</span></p>${extra}
       </form>`;
@@ -616,12 +619,13 @@
       const currentOk = p.sameAddress || (filled(p.current, p.currentState, p.currentCity) && pin(p.currentPincode));
       return filled(p.first, p.dob, p.permanent, p.state, p.city) && pin(p.pincode) && currentOk;
     }
-    if (source === "manual") return filled(p.first, p.last, p.dob, p.gender, p.current, p.state, p.city) && pin(p.pincode);
+    if (source === "manual") return filled(p.first, p.last, p.dob, p.gender, p.current, p.state, p.city) && aadhaarShotDone("front") && aadhaarShotDone("back") && pin(p.pincode);
     return false;
   }
   function personalHint() {
     if (!["aadhaar", "manual"].includes(identitySource())) return "Verify your Aadhaar or enter your details manually to continue.";
     if (!photoCaptured()) return "Capture your profile photo to continue.";
+    if (identitySource() === "manual" && !(aadhaarShotDone("front") && aadhaarShotDone("back"))) return "Capture the front and back of your Aadhaar card to continue.";
     return "Complete all required fields to continue.";
   }
   function methodChoice(method) {
@@ -692,6 +696,7 @@
             ${otpTemp("aadhaarOtp")}
             <button class="ws-cta kyc-btn" type="button" data-action="aadhaar-verify"><span class="spinner" aria-hidden="true"></span><span class="ws-cta-label">Verify Aadhaar</span>${icons.arrowRight}</button>
           </div>
+          ${cfg.PROVIDERS.aadhaar === "sandbox" ? `<p class="notice" data-no-translate><strong>Test mode:</strong> use OTP <strong>${cfg.SANDBOX.OTP}</strong>.</p>` : ""}
           <p class="field-error" id="aadhaar-error" aria-live="polite"></p>
           ${resendRow("aadhaar", a)}
         </div>
@@ -714,8 +719,23 @@
           <label class="pd-check"><input type="checkbox" data-field="aadhaar.consent" ${a.consent ? "checked" : ""}><span>I consent to authenticate my identity using Aadhaar OTP for driver registration.</span></label>
           <button class="link-btn" type="button" data-policy="aadhaar">Read Aadhaar consent</button>
         </div>
+        ${cfg.PROVIDERS.aadhaar === "sandbox" ? `<p class="notice" data-no-translate><strong>Test mode:</strong> enter Aadhaar <strong>2345 6789 0124</strong>, then OTP <strong>${cfg.SANDBOX.OTP}</strong>. Aadhaar starting 9999 shows &ldquo;service unavailable&rdquo;.</p>` : ""}
         <p class="field-error" id="aadhaar-error" aria-live="polite"></p>
         <p class="ws-secure">${icons.lockSmall}<span>Your full Aadhaar number is never stored. Only the last 4 digits are kept.</span></p>
+      </div>
+    </div>`;
+  }
+  function aadhaarShotDone(side) {
+    return /^data:image\//.test(state.aadhaar[side] || "");
+  }
+  function aadhaarShot(side, label) {
+    const done = aadhaarShotDone(side);
+    return `<div class="pd-photo aadhaar-shot ${done ? "done" : ""}">
+      <span class="pd-avatar">${done ? `<img src="${esc(state.aadhaar[side])}" alt="${label}">` : icons.idCard}</span>
+      <div class="pd-photo-text">
+        <strong>${label} <span class="req">*</span></strong>
+        <span>${done ? "Photo captured ✓" : "Take a live photo with your camera. Uploading from the gallery is not allowed."}</span>
+        <button class="pd-upload-btn" type="button" data-action="open-camera" data-cam-target="${side}">${icons.camera}<span>${done ? "Retake Photo" : "Capture Photo"}</span></button>
       </div>
     </div>`;
   }
@@ -735,7 +755,7 @@
   function cameraDialog(view, message) {
     const body = {
       starting: `<div class="cam-stage cam-msg"><span class="spinner dark" aria-hidden="true"></span><p>Requesting camera permission…</p><small>Allow camera access when your browser asks.</small></div>`,
-      live: `<div class="cam-stage"><video data-cam-video autoplay playsinline muted></video><span class="cam-guide" aria-hidden="true"></span></div>`,
+      live: `<div class="cam-stage"><video data-cam-video autoplay playsinline muted></video><span class="cam-guide ${camTarget === "photo" ? "" : "cam-guide-card"}" aria-hidden="true"></span></div>`,
       preview: `<div class="cam-stage"><img data-cam-preview alt="Photo preview"></div>`,
       error: `<div class="cam-stage cam-msg cam-error">${icons.camera}<p>${message || ""}</p><small>${view === "error" && /permission/i.test(message || "") ? "Allow camera access in your browser settings, then try again." : "Check that a camera is connected and not used by another app."}</small></div>`
     }[view];
@@ -746,8 +766,8 @@
       error: `<button class="pd-back" type="button" data-modal-close>Close</button><button class="ws-cta" type="button" data-cam="retry"><span>Try Again</span></button>`
     }[view];
     return `<div class="wt-modal" role="dialog" aria-modal="true" aria-labelledby="cam-title" data-modal="camera">
-      <div class="wt-modal-card wt-camera">
-        <header class="wt-modal-head"><div><h2 id="cam-title">Capture Profile Photo</h2><p>Keep your face inside the frame.</p></div><button class="wt-modal-close" type="button" data-modal-close aria-label="Close">×</button></header>
+      <div class="wt-modal-card wt-camera ${camTarget === "photo" ? "" : "wt-camera-card"}">
+        <header class="wt-modal-head"><div><h2 id="cam-title">${camTarget === "photo" ? "Capture Profile Photo" : `Capture Aadhaar ${camTarget === "front" ? "Front" : "Back"}`}</h2><p>${camTarget === "photo" ? "Keep your face inside the frame." : "Place the card inside the frame. All four corners and the text must be clearly visible."}</p></div><button class="wt-modal-close" type="button" data-modal-close aria-label="Close">×</button></header>
         <div class="wt-modal-body">${body}</div>
         <footer class="wt-modal-foot">${foot}</footer>
       </div>
@@ -842,6 +862,11 @@
             </div>
           </section>
           ${fromAadhaar ? addressAadhaar : manual ? addressManual : ""}
+          ${manual ? `<section class="pd-section">
+            ${pdHead("camera", "Aadhaar Card", "Take a live photo of both sides of your Aadhaar card")}
+            <div class="pd-grid cols-2">${aadhaarShot("front", "Aadhaar Front")}${aadhaarShot("back", "Aadhaar Back")}</div>
+            <p class="ws-secure">${icons.lockSmall}<span>Used only for identity review by Wheeltrack. Details are not marked verified until reviewed.</span></p>
+          </section>` : ""}
           <section class="pd-section">
             ${pdHead("camera", "Profile Photo", "Take a live photo using your device camera")}
             ${photoCard()}
@@ -1015,14 +1040,50 @@
       sections: ["Channels (SMS, Email, WhatsApp)", "Types of Messages", "How to Opt Out"]
     }
   };
+  const consentRead = {};
   function consentItem(key, label) {
     const policy = POLICIES[key];
+    const text = (window.WT_POLICY_TEXT || {})[key] || {};
     const checked = Boolean(store.getByPath(state, policy.path));
-    return `<div class="consent-item ${checked ? "checked" : ""}">
-      <label class="check-row"><input type="checkbox" data-field="${policy.path}" ${checked ? "checked" : ""}><span>${label}</span></label>
-      <div class="consent-meta">${policy.required ? badge("Required", "red") : badge("Optional")}<button class="link-btn" type="button" data-policy="${key}">${policy.link}</button></div>
+    const ready = checked || Boolean(consentRead[key]);
+    const body = policy.sections.map((heading, index) => `<section class="policy-section"><h3><span data-no-translate>${index + 1}.</span> ${heading}</h3>${text[heading] ? `<p class="policy-text">${text[heading]}</p>` : '<p class="policy-pending">Client-approved text for this section will appear here.</p>'}</section>`).join("");
+    return `<div class="consent-item ${checked ? "checked" : ""} ${ready ? "is-read" : ""}">
+      <div class="consent-head">
+        <span class="consent-icon">${icons.shield}</span>
+        <div class="consent-title"><strong>${policy.title}</strong><small>Version 1.0 · Updated 13 Nov 2026</small></div>
+        ${policy.required ? badge("Required", "red") : badge("Optional")}
+      </div>
+      <div class="consent-box">
+        <div class="consent-scroll" data-consent-scroll="${key}" tabindex="0" role="region" aria-label="${policy.title}">${body}</div>
+        <div class="consent-fade" aria-hidden="true"></div>
+        <span class="consent-progress" aria-hidden="true"><span data-consent-bar="${key}" style="width:${ready ? 100 : 0}%"></span></span>
+      </div>
+      <p class="read-hint" data-consent-hint="${key}" ${ready ? "hidden" : ""}><span aria-hidden="true">↓</span> Please read and scroll to the end to continue</p>
+      <label class="check-row" data-consent-check="${key}" ${ready ? "" : "hidden"}><input type="checkbox" data-field="${policy.path}" ${checked ? "checked" : ""}><span>${label}</span></label>
     </div>`;
   }
+  function consentScrollCheck(box) {
+    const item = box.closest(".consent-item");
+    const bar = item && item.querySelector("[data-consent-bar]");
+    const max = box.scrollHeight - box.clientHeight;
+    if (bar && !item.classList.contains("is-read")) bar.style.width = `${max > 0 ? Math.min(100, Math.round((box.scrollTop / max) * 100)) : 100}%`;
+    if (box.scrollTop + box.clientHeight < box.scrollHeight - 6) return;
+    const key = box.dataset.consentScroll;
+    consentRead[key] = true;
+    if (item) item.classList.add("is-read");
+    if (bar) bar.style.width = "100%";
+    const check = item && item.querySelector("[data-consent-check]");
+    const hint = item && item.querySelector("[data-consent-hint]");
+    if (check) check.hidden = false;
+    if (hint) hint.hidden = true;
+  }
+  // Policy text is read-only: no selecting, copying, cutting, dragging or right-click menu inside the box.
+  ["copy", "cut", "contextmenu", "dragstart", "selectstart"].forEach((type) => document.addEventListener(type, (event) => {
+    if (event.target.closest && event.target.closest(".consent-scroll, .wt-policy .wt-modal-body")) event.preventDefault();
+  }));
+  document.addEventListener("scroll", (event) => {
+    if (event.target.matches && event.target.matches("[data-consent-scroll]")) consentScrollCheck(event.target);
+  }, true);
   function policyDialog(key) {
     const policy = POLICIES[key];
     const accepted = Boolean(store.getByPath(state, policy.path));
@@ -1038,7 +1099,7 @@
         </div>
         <footer class="wt-modal-foot">
           <button class="pd-back" type="button" data-modal-close>Close</button>
-          ${accepted ? `<span class="policy-accepted">${icons.check}<span>Accepted</span></span>` : `<button class="ws-cta" type="button" data-policy-accept="${key}"><span>${policy.required ? "Accept" : "I Agree"}</span>${icons.check}</button>`}
+          ${accepted ? `<span class="policy-accepted">${icons.check}<span>Accepted</span></span>` : `<span class="scroll-hint" data-scroll-hint>Scroll to the end to continue</span><button class="ws-cta" type="button" data-policy-accept="${key}" disabled><span>${policy.required ? "Accept" : "I Agree"}</span>${icons.check}</button>`}
         </footer>
       </div>
     </div>`;
@@ -1656,6 +1717,7 @@
     else if (screen === "manufacturer-register") app.innerHTML = renderPlaceholder("Manufacturer Registration", "assets/images/login-truck.png");
     app.insertAdjacentHTML("beforeend", siteFooter());
     applyLanguage();
+    document.querySelectorAll("[data-consent-scroll]").forEach(consentScrollCheck);
   }
 
   function setFieldError(input, message) {
@@ -1844,12 +1906,25 @@
   let lastFocus = null;
   let camStream = null;
   let camShot = "";
+  let camTarget = "photo";
   function openModal(html) {
     if (!layer.innerHTML) lastFocus = document.activeElement;
     layer.innerHTML = html;
     document.body.classList.add("modal-open");
     const focusTarget = layer.querySelector("[data-cam], [data-policy-accept], .wt-modal-body[tabindex], [data-modal-close]");
     if (focusTarget) focusTarget.focus();
+    const body = layer.querySelector(".wt-policy .wt-modal-body");
+    if (body) {
+      const check = () => {
+        if (body.scrollTop + body.clientHeight < body.scrollHeight - 8) return;
+        const btn = layer.querySelector("[data-policy-accept]");
+        if (btn) btn.disabled = false;
+        const hint = layer.querySelector("[data-scroll-hint]");
+        if (hint) hint.remove();
+      };
+      body.addEventListener("scroll", check);
+      check();
+    }
   }
   function closeModal() {
     stopCamera();
@@ -1869,7 +1944,7 @@
       return openModal(cameraDialog("error", "Camera is not available. Open this page over HTTPS on a device with a camera."));
     }
     try {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 960 } }, audio: false });
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camTarget === "photo" ? "user" : "environment", width: { ideal: 1280 }, height: { ideal: camTarget === "photo" ? 1280 : 960 } }, audio: false });
     } catch (err) {
       const name = err && err.name;
       const message = name === "NotAllowedError" || name === "SecurityError" ? "Camera permission was denied."
@@ -1885,11 +1960,20 @@
   function takePhoto() {
     const video = layer.querySelector("[data-cam-video]");
     if (!video || !video.videoWidth) return;
-    const side = Math.min(video.videoWidth, video.videoHeight);
     const canvas = document.createElement("canvas");
-    canvas.width = 480;
-    canvas.height = 480;
-    canvas.getContext("2d").drawImage(video, (video.videoWidth - side) / 2, (video.videoHeight - side) / 2, side, side, 0, 0, 480, 480);
+    if (camTarget === "photo") {
+      const side = Math.min(video.videoWidth, video.videoHeight);
+      canvas.width = 480;
+      canvas.height = 480;
+      canvas.getContext("2d").drawImage(video, (video.videoWidth - side) / 2, (video.videoHeight - side) / 2, side, side, 0, 0, 480, 480);
+    } else {
+      // Card shots keep a 4:3 frame (centre crop of the live view).
+      const w = Math.min(video.videoWidth, (video.videoHeight * 4) / 3);
+      const h = (w * 3) / 4;
+      canvas.width = 800;
+      canvas.height = 600;
+      canvas.getContext("2d").drawImage(video, (video.videoWidth - w) / 2, (video.videoHeight - h) / 2, w, h, 0, 0, 800, 600);
+    }
     camShot = canvas.toDataURL("image/jpeg", 0.85);
     stopCamera();
     openModal(cameraDialog("preview"));
@@ -2026,6 +2110,17 @@
       button.disabled = true;
       button.classList.add("loading");
       button.querySelector(".ws-cta-label").textContent = mobileText().sending;
+      const emailInput = mobileForm.querySelector("#mobile-email");
+      if (emailInput) {
+        const email = emailInput.value.trim();
+        const emailErr = document.getElementById("mobile-email-error");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          emailErr.textContent = email ? "Enter a valid email address." : "Enter your email address.";
+          return emailInput.focus();
+        }
+        emailErr.textContent = "";
+        store.setByPath(state, "email.address", email);
+      }
       store.setByPath(state, "mobile.number", digits);
       setTimeout(() => go("driver/mobile-otp.php"), 600);
       return;
@@ -2166,7 +2261,8 @@
       if (kind === "take") takePhoto();
       if (kind === "retake" || kind === "retry") startCamera();
       if (kind === "use" && camShot) {
-        Object.assign(state.personal, { photo: camShot, photoCapturedAt: new Date().toISOString() });
+        if (camTarget === "photo") Object.assign(state.personal, { photo: camShot, photoCapturedAt: new Date().toISOString() });
+        else state.aadhaar[camTarget] = camShot;
         state.kyc.status = "pending";
         store.save(state);
         camShot = "";
@@ -2231,7 +2327,7 @@
         temp.mobileOtp = "";
         state.mobile.verified = true;
         store.save(state);
-        go("driver/email.php");
+        go("driver/email-otp.php");
       } else {
         if (temp.emailOtp !== cfg.DEMO_EMAIL_OTP) return alert(`Use demo OTP ${cfg.DEMO_EMAIL_OTP}.`);
         temp.emailOtp = "";
@@ -2252,7 +2348,10 @@
     if (!action) return;
     const name = action.dataset.action;
     if (name === "reset-password") go("login.php");
-    if (name === "open-camera") startCamera();
+    if (name === "open-camera") {
+      camTarget = action.dataset.camTarget || "photo";
+      startCamera();
+    }
     if (name === "login-change-mobile") {
       Object.assign(state.login, { referenceId: "", sentAt: 0 });
       temp.loginOtp = "";
