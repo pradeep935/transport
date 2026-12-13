@@ -668,6 +668,7 @@
               <div class="pd-field"><label for="pd-company-details-contact">Contact Number <span class="req">*</span></label><div class="ws-phone pd-phone"><span class="pd-code">+91</span><input id="pd-company-details-contact" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter contact number" data-field="company.details.contact" value="${esc(d.contact)}"></div></div>
               ${pdField("Official Business Email", "company.details.email", { required: true, type: "email", autocomplete: "email" })}
               ${pdField("Website", "company.details.website", { autocomplete: "url" })}
+              ${pdField("Referral Code", "company.details.referral", { maxlength: 30 })}
             </div>
           </section>`)}
           ${actionsBar("details", { editable: can })}
@@ -1529,7 +1530,7 @@
       return `<main class="dashboard db co-dash">
           <aside class="dash-nav db-nav">
             ${ui.brand("sm")}
-            <nav class="db-menu">${allowed.map(([key, label, icon]) => `<a class="${key === active ? "active" : ""}" href="${root(`transporter/dashboard.php?tab=${key}`)}" ${key === active ? 'aria-current="page"' : ""}>${icons[icon]}<span>${label}</span></a>`).join("")}</nav>
+            <nav class="db-menu">${allowed.map(([key, label, icon]) => `<a class="${key === active ? "active" : ""}" href="${root(`transporter/dashboard.php?tab=${key}`)}" ${key === active ? 'aria-current="page"' : ""}>${icons[icon]}<span>${label}</span></a>`).join("")}<a href="${root("app/transporter/home.php")}">${icons.pin}<span>Loads &amp; Operations</span></a></nav>
             <div class="db-user"><span class="db-avatar" data-no-translate>${esc(initials(me && me.name))}</span><span><strong data-no-translate>${esc((me && me.name) || "")}</strong><small>${esc((me && me.role) || "")}</small></span></div>
           </aside>
           <section class="dash-main db-main">
@@ -1699,7 +1700,7 @@
             <section class="pd-section">
               ${pdHead("box", "Operations", "Cargo, permit area and bed size")}
               <div class="pd-grid cols-3">
-                ${pdField("Cargo Type Supported", `${base}.cargo`)}
+                ${ui.cargoPicker("Cargo Type Supported (Can Carry)", `${base}.cargo`)}
                 ${pdField("Operating Area / Permit", `${base}.area`)}
                 ${pdField("Bed Length", `${base}.bedLength`)}
                 ${pdField("Bed Height", `${base}.bedHeight`)}

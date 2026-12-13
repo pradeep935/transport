@@ -7,9 +7,9 @@
     email: { address: "", verified: false },
     password: { set: false },
     consent: { terms: false, privacy: false, communication: false },
-    personal: { first: "", middle: "", last: "", photo: "", photoCapturedAt: "", dob: "", gender: "", father: "", current: "", permanent: "", sameAddress: false, permanentSame: false, state: "", city: "", pincode: "", currentState: "", currentCity: "", currentPincode: "", emergencyName: "", emergencyNumber: "", language: "English" },
+    personal: { first: "", middle: "", last: "", photo: "", photoCapturedAt: "", dob: "", gender: "", father: "", current: "", permanent: "", sameAddress: false, permanentSame: false, state: "", city: "", pincode: "", currentState: "", currentCity: "", currentPincode: "", emergencyName: "", emergencyNumber: "", language: "English", parentId: "", referral: "", idProof: "Aadhaar Card", pan: "" },
     // Only the last 4 Aadhaar digits are ever persisted.
-    aadhaar: { front: "", back: "", method: "aadhaar", status: "idle", failedReason: "", consent: false, referenceId: "", last4: "", sentAt: 0, expiresIn: 0, resendIn: 0, verifiedAt: "", source: "", profile: null },
+    aadhaar: { front: "", back: "", pan: "", method: "aadhaar", status: "idle", failedReason: "", consent: false, referenceId: "", last4: "", sentAt: 0, expiresIn: 0, resendIn: 0, verifiedAt: "", source: "", profile: null },
     kyc: { document: "", selfie: "", status: "pending", checkedAt: "", source: "" },
     dl: { number: "", dob: "", state: "", document: "", front: "", back: "", status: "unverified", result: null, checkedAt: "", source: "", method: "online", manualStatus: "draft", manualSubmittedAt: "", manual: { name: "", type: "", issueDate: "", validTransport: "", validNonTransport: "", expiry: "", state: "", authority: "", classes: "" } },
     operatingModel: "",
@@ -26,7 +26,7 @@
     // Passwords, full Aadhaar numbers and OTPs are never stored here.
     company: {
       account: { code: "+91", mobile: "", mobileVerified: false, mobileOtp: { referenceId: "", sentAt: 0, expiresIn: 0, resendIn: 0 }, email: "", emailVerified: false, emailOtp: { referenceId: "", sentAt: 0, expiresIn: 0, resendIn: 0 }, passwordSet: false },
-      details: { legalName: "", tradeName: "", type: "", typeOther: "", nature: "", industry: "", year: "", regAddress: "", state: "", city: "", pincode: "", opSame: false, opAddress: "", opState: "", opCity: "", opPincode: "", contact: "", email: "", website: "", fleet: "", locations: "" },
+      details: { legalName: "", tradeName: "", type: "", typeOther: "", nature: "", industry: "", year: "", referral: "", regAddress: "", state: "", city: "", pincode: "", opSame: false, opAddress: "", opState: "", opCity: "", opPincode: "", contact: "", email: "", website: "", fleet: "", locations: "" },
       reps: [],
       repEditing: "",
       identityRep: "",
@@ -49,7 +49,7 @@
     uploads: {},
     progress: {},
     login: { user: "", password: "", method: "otp", mobile: "", referenceId: "", sentAt: 0, expiresIn: 0, resendIn: 0 },
-    forgot: { user: "" },
+    forgot: { user: "", mode: "password", email: "" },
     devLoading: false
   };
 

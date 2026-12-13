@@ -81,6 +81,8 @@ window.WHEELTRACK_CONFIG = {
     { key: "partnershipDeed", label: "Partnership Deed", need: ["Partnership"], recommended: true },
     { key: "boardResolution", label: "Board Resolution / LLP Authorization", need: "optional", recommended: true }
   ],
+  // "Can Carry" options for every Add Vehicle form (a vehicle can carry more than one).
+  CARGO_TYPES: ["General Cargo", "Construction Materials", "Agriculture", "FMCG & Retail", "Industrial Goods", "Furniture", "Electronics", "Machinery", "Liquids", "Refrigerated Goods", "Hazardous Goods"],
   // Client-side checks only; the server must enforce its own file type, size and malware rules.
   UPLOAD: { TYPES: ["application/pdf", "image/jpeg", "image/png"], MAX_MB: 5 }
 };

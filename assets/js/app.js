@@ -87,6 +87,12 @@
     upload: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M20 15v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4"/></svg>',
     opTruck: '<svg viewBox="0 0 120 72" aria-hidden="true"><rect x="4" y="10" width="68" height="40" rx="4" fill="#111"/><path d="M76 22h22c2.5 0 4.6 1.2 6 3.2l10.4 14.6c.7 1 1.1 2.2 1.1 3.4V50a4 4 0 0 1-4 4H76Z" fill="#ef1017"/><path d="M84 28h12.5l7.5 10.5H84Z" fill="#fff"/><rect x="2" y="50" width="114" height="6" rx="3" fill="#111"/><circle cx="24" cy="58" r="9" fill="#111" stroke="#fff" stroke-width="3"/><circle cx="24" cy="58" r="3" fill="#fff"/><circle cx="52" cy="58" r="9" fill="#111" stroke="#fff" stroke-width="3"/><circle cx="52" cy="58" r="3" fill="#fff"/><circle cx="96" cy="58" r="9" fill="#111" stroke="#fff" stroke-width="3"/><circle cx="96" cy="58" r="3" fill="#fff"/><path d="M14 20h40M14 28h28" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/></svg>',
     opDriver: '<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M26 30c0-4 2-8 6-9.5C36 18 42 16 48 16s12 2 16 4.5c4 1.5 6 5.5 6 9.5v3H26Z" fill="#111"/><rect x="24" y="32" width="48" height="6" rx="3" fill="#ef1017"/><circle cx="48" cy="24" r="4" fill="#fff"/><path d="M32 38c0 10 7 18 16 18s16-8 16-18Z" fill="#111"/><path d="M14 92V80c0-12 10-20 22-22l12 10 12-10c12 2 22 10 22 22v12Z" fill="#111"/><path d="M48 68 40 60l8-2 8 2Z" fill="#fff"/><path d="M48 68v24" stroke="#ef1017" stroke-width="4"/><path d="M34 62v30M62 62v30" stroke="#fff" stroke-width="3" opacity=".5"/></svg>',
+    navRoute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8"/></svg>',
+    navChat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>',
+    navRupee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l9 8M6 13h3a5 5 0 0 0 0-10"/></svg>',
+    navUsers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6"/></svg>',
+    navBell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 21h4"/></svg>',
+    navGear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>',
     grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
     chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>',
     globe: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>',
@@ -327,7 +333,7 @@
         <p class="field-error" id="login-password-error"></p>
       </div>
       <button class="btn full auth-submit" type="submit"><span class="spinner" aria-hidden="true"></span>${icons.login}<span>Login</span></button>
-      <p class="auth-forgot-row"><a class="auth-forgot" href="${root("forgot-password.php")}">Forgot password?</a></p>
+      <p class="auth-forgot-row"><a class="auth-forgot" href="${root("forgot-password.php")}">Forgot User ID / Password?</a></p>
     </form>`;
   }
   function maskMobile(number) {
@@ -384,8 +390,17 @@
     return `<div class="resend-row"><span>Didn't receive the OTP?</span><button class="link-btn" type="button" data-action="${kind}-resend" data-resend-at="${session.sentAt + session.resendIn * 1000}" ${left ? "disabled" : ""}>${left ? `Resend OTP in ${clock(left)}` : "Resend OTP"}</button></div>`;
   }
   function renderForgot() {
-    return shell(`${pageTitle("Forgot Password", "Enter your account details and reset the password with a demo OTP.")}
-      <div class="card panel">${field("Email or Mobile Number", "forgot.user")}${otpTemp("forgotOtp")}<p class="notice">Demo OTP is <strong>${cfg.DEMO_MOBILE_OTP}</strong>.</p>${tempPassword("New Password", "forgotPassword")}${tempPassword("Confirm Password", "forgotConfirm")}<button class="btn full" type="button" data-action="reset-password">Reset Password</button></div>`, { back: "login.php", narrow: true });
+    const byId = state.forgot.mode === "userid";
+    const tab = (mode, label) => `<button class="auth-tab ${byId === (mode === "userid") ? "active" : ""}" type="button" data-action="forgot-mode" data-mode="${mode}">${label}</button>`;
+    const demo = `<p class="notice">Demo OTP is <strong>${cfg.DEMO_MOBILE_OTP}</strong>.</p><p class="field-error" id="forgot-error" aria-live="polite"></p>`;
+    // The same message is shown whether or not the email is registered, so accounts cannot be probed.
+    const body = !byId
+      ? `${field("Email or Mobile Number", "forgot.user")}${otpTemp("forgotOtp")}${demo}${tempPassword("New Password", "forgotPassword")}${tempPassword("Confirm Password", "forgotConfirm")}<button class="btn full" type="button" data-action="reset-password">Reset Password</button>`
+      : temp.forgotDone
+        ? `<p class="notice success">Done. If this email is registered, your User ID has been sent to it.</p><a class="btn full" href="${root("login.php")}">Back to Login</a>`
+        : `${field("Email ID", "forgot.email", "email")}${otpTemp("forgotOtp")}${demo}<button class="btn full" type="button" data-action="recover-user-id">Verify OTP</button>`;
+    return shell(`${pageTitle("Forgot User ID / Password", "Recover your account with an OTP.")}
+      <div class="card panel"><div class="auth-tabs" role="tablist">${tab("password", "Forgot Password")}${tab("userid", "Forgot User ID")}</div>${body}</div>`, { back: "login.php", narrow: true });
   }
 
   function renderDriver(step) {
@@ -536,6 +551,11 @@
     const value = store.getByPath(state, path) || "";
     return `<div class="pd-field"><label for="${id}">${label}${required ? ' <span class="req">*</span>' : ""}</label><select id="${id}" data-field="${path}">${options.map((o) => `<option value="${esc(o)}" ${o === value ? "selected" : ""}>${o || "Select"}</option>`).join("")}</select></div>`;
   }
+  // Several cargo types per vehicle, saved as one comma separated text.
+  function cargoPicker(label, path) {
+    const chosen = String(store.getByPath(state, path) || "").split(", ");
+    return `<fieldset class="cargo-pick" data-cargo="${path}"><legend>${label}</legend>${cfg.CARGO_TYPES.map((type) => `<label><input type="checkbox" value="${esc(type)}" ${chosen.includes(type) ? "checked" : ""}><span>${type}</span></label>`).join("")}</fieldset>`;
+  }
   // Searchable dropdown. source: "states" or "districts:<path of the selected state>".
   const LOCATIONS = window.WHEELTRACK_LOCATIONS || {};
   function comboOptions(source) {
@@ -609,6 +629,13 @@
     if (a.method === "manual") return "manual";
     return a.status === "failed" ? "failed" : "pending";
   }
+  function usesPan() {
+    return state.personal.idProof === "PAN Card";
+  }
+  const panValid = () => /^[A-Z]{5}[0-9]{4}[A-Z]$/i.test(String(state.personal.pan || "").trim());
+  function idProofReady() {
+    return usesPan() ? panValid() && aadhaarShotDone("pan") : aadhaarShotDone("front") && aadhaarShotDone("back");
+  }
   function personalReady() {
     const p = state.personal;
     const filled = (...values) => values.every((v) => String(v || "").trim());
@@ -619,13 +646,13 @@
       const currentOk = p.sameAddress || (filled(p.current, p.currentState, p.currentCity) && pin(p.currentPincode));
       return filled(p.first, p.dob, p.permanent, p.state, p.city) && pin(p.pincode) && currentOk;
     }
-    if (source === "manual") return filled(p.first, p.last, p.dob, p.gender, p.current, p.state, p.city) && aadhaarShotDone("front") && aadhaarShotDone("back") && pin(p.pincode);
+    if (source === "manual") return filled(p.first, p.last, p.dob, p.gender, p.current, p.state, p.city) && idProofReady() && pin(p.pincode);
     return false;
   }
   function personalHint() {
     if (!["aadhaar", "manual"].includes(identitySource())) return "Verify your Aadhaar or enter your details manually to continue.";
     if (!photoCaptured()) return "Capture your profile photo to continue.";
-    if (identitySource() === "manual" && !(aadhaarShotDone("front") && aadhaarShotDone("back"))) return "Capture the front and back of your Aadhaar card to continue.";
+    if (identitySource() === "manual" && !idProofReady()) return usesPan() ? "Enter a valid PAN number and capture your PAN card to continue." : "Capture the front and back of your Aadhaar card to continue.";
     return "Complete all required fields to continue.";
   }
   function methodChoice(method) {
@@ -767,7 +794,7 @@
     }[view];
     return `<div class="wt-modal" role="dialog" aria-modal="true" aria-labelledby="cam-title" data-modal="camera">
       <div class="wt-modal-card wt-camera ${camTarget === "photo" ? "" : "wt-camera-card"}">
-        <header class="wt-modal-head"><div><h2 id="cam-title">${camTarget === "photo" ? "Capture Profile Photo" : `Capture Aadhaar ${camTarget === "front" ? "Front" : "Back"}`}</h2><p>${camTarget === "photo" ? "Keep your face inside the frame." : "Place the card inside the frame. All four corners and the text must be clearly visible."}</p></div><button class="wt-modal-close" type="button" data-modal-close aria-label="Close">×</button></header>
+        <header class="wt-modal-head"><div><h2 id="cam-title">${camTarget === "photo" ? "Capture Profile Photo" : camTarget === "pan" ? "Capture PAN Card" : `Capture Aadhaar ${camTarget === "front" ? "Front" : "Back"}`}</h2><p>${camTarget === "photo" ? "Keep your face inside the frame." : "Place the card inside the frame. All four corners and the text must be clearly visible."}</p></div><button class="wt-modal-close" type="button" data-modal-close aria-label="Close">×</button></header>
         <div class="wt-modal-body">${body}</div>
         <footer class="wt-modal-foot">${foot}</footer>
       </div>
@@ -863,10 +890,19 @@
           </section>
           ${fromAadhaar ? addressAadhaar : manual ? addressManual : ""}
           ${manual ? `<section class="pd-section">
-            ${pdHead("camera", "Aadhaar Card", "Take a live photo of both sides of your Aadhaar card")}
-            <div class="pd-grid cols-2">${aadhaarShot("front", "Aadhaar Front")}${aadhaarShot("back", "Aadhaar Back")}</div>
+            ${pdHead("camera", "ID Proof", "Give your Aadhaar card or PAN card")}
+            <div class="pd-grid cols-2">${pdSelect("ID Proof Type", "personal.idProof", ["Aadhaar Card", "PAN Card"], true)}${usesPan() ? pdField("PAN Number", "personal.pan", { required: true, maxlength: 10 }) : ""}</div>
+            <div class="pd-grid cols-2">${usesPan() ? aadhaarShot("pan", "PAN Card") : `${aadhaarShot("front", "Aadhaar Front")}${aadhaarShot("back", "Aadhaar Back")}`}</div>
             <p class="ws-secure">${icons.lockSmall}<span>Used only for identity review by Wheeltrack. Details are not marked verified until reviewed.</span></p>
           </section>` : ""}
+          <section class="pd-section">
+            ${pdHead("handshake", "Transporter & Referral", "Fill these only if you have them")}
+            <div class="pd-grid cols-2">
+              ${pdField("Parent ID (Transporter Employee Code)", "personal.parentId", { maxlength: 30 })}
+              ${pdField("Referral Code", "personal.referral", { maxlength: 30 })}
+            </div>
+            <p class="pd-hint">Your transporter can use the Parent ID to verify you.</p>
+          </section>
           <section class="pd-section">
             ${pdHead("camera", "Profile Photo", "Take a live photo using your device camera")}
             ${photoCard()}
@@ -1198,7 +1234,7 @@
           <section class="pd-section">
             ${pdHead("truck", "Vehicle Operations", "Details not available on the RC")}
             <div class="pd-grid cols-3">
-              ${pdField("Cargo Type Supported (Can Carry)", "vehicle.cargo")}
+              ${cargoPicker("Cargo Type Supported (Can Carry)", "vehicle.cargo")}
               ${pdField("Operating Area (Permit)", "vehicle.area")}
               ${pdSelect("Availability", "vehicle.availability", ["Available", "Unavailable", "On Trip"])}
               ${pdField("Bed Length", "vehicle.bedLength")}
@@ -1577,6 +1613,10 @@
     const name = `${state.personal.first || "Rajesh"} ${state.personal.last || "Kumar"}`;
     const initials = name.split(" ").map((part) => part[0] || "").join("").slice(0, 2).toUpperCase();
     const nav = [["Dashboard", "grid", "#overview", true], ["My Profile", "driver", root("driver/personal-details.php")], ["My Vehicle", "truck", "#vehicle"], ["Documents", "idCard", "#documents"], ["Status", "shield", root("driver/owner/status.php")]];
+    // Same order as the driver menu on the load and trip screens (workspace.js).
+    const work = [["Loads", "box", "loads"], ["Track", "pin", "track"], ["Trips", "navRoute", "trips"], ["Messages", "navChat", "messages"], ["Payment & Invoice", "navRupee", "payments"], ["Community", "navUsers", "community"], ["Alerts & Feed", "navBell", "home"]];
+    nav.splice(1, 0, ...work.map(([label, icon, screen]) => [label, icon, root(`app/driver/${screen}.php`)]));
+    nav.push(["Settings & Invite", "navGear", root("app/driver/more.php")]);
     const kpis = [
       ["Vehicle Status", owner ? "Active" : "Read-only", "truck", "green"],
       ["Documents", "Valid", "idCard", "green"],
@@ -2167,6 +2207,11 @@
     }
   });
 
+  document.addEventListener("change", (event) => {
+    const group = event.target.closest("[data-cargo]");
+    if (group) store.setByPath(state, group.dataset.cargo, [...group.querySelectorAll("input:checked")].map((box) => box.value).join(", "));
+  });
+
   document.addEventListener("input", (event) => {
     const field = event.target.closest("[data-field]");
     if (field) {
@@ -2347,7 +2392,26 @@
     const action = event.target.closest("[data-action]");
     if (!action) return;
     const name = action.dataset.action;
-    if (name === "reset-password") go("login.php");
+    if (name === "forgot-mode") {
+      state.forgot.mode = action.dataset.mode;
+      temp.forgotOtp = temp.forgotPassword = temp.forgotConfirm = temp.forgotDone = "";
+      store.save(state);
+      render();
+    }
+    if (name === "reset-password") {
+      const password = temp.forgotPassword || "";
+      const error = !String(state.forgot.user || "").trim() ? "Enter your email or mobile number." : temp.forgotOtp !== cfg.DEMO_MOBILE_OTP ? "Enter the correct OTP." : password.length < 8 || !/\d/.test(password) || password !== temp.forgotConfirm ? "Password must be 8+ characters, include a number, and match confirmation." : "";
+      if (error) return setMessage("forgot-error", error);
+      temp.forgotOtp = temp.forgotPassword = temp.forgotConfirm = "";
+      go("login.php");
+    }
+    if (name === "recover-user-id") {
+      const error = !/^\S+@\S+\.\S+$/.test(state.forgot.email || "") ? "Enter a valid email ID." : temp.forgotOtp !== cfg.DEMO_MOBILE_OTP ? "Enter the correct OTP." : "";
+      if (error) return setMessage("forgot-error", error);
+      temp.forgotOtp = "";
+      temp.forgotDone = "yes";
+      render();
+    }
     if (name === "open-camera") {
       camTarget = action.dataset.camTarget || "photo";
       startCamera();
@@ -2594,7 +2658,7 @@
     getState: () => state,
     render, root, go, esc, badge, shell, onboardWorkspace, pdHead, pdField, pdSelect, pdCombo, sourceTag, otpTemp, resendRow,
     setMessage, setLoading, serviceError, formatDate, maskMobile, isValidMobile, langSwitch, brand, callLink, devbar, consentItem,
-    field, regTitle, regMobileForm, regOtpCard, regEmailCard, regPasswordCard, regConsentCard,
+    cargoPicker, field, regTitle, regMobileForm, regOtpCard, regEmailCard, regPasswordCard, regConsentCard,
     openModal, closeModal, hindiActive
   });
 

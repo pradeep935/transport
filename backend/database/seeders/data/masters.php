@@ -1,0 +1,88 @@
+<?php
+
+/*
+ * Master data. The position in each list is the row ID, so only ever ADD to the end of a list.
+ * Format: code => [English, Hindi, extra columns]
+ */
+return [
+    'languages' => ['en' => ['English', 'अंग्रेज़ी'], 'hi' => ['Hindi', 'हिंदी']],
+    'party_types' => ['manufacturer' => ['Manufacturer / Supplier', 'निर्माता / सप्लायर'], 'transporter' => ['Transporter / Shipper', 'ट्रांसपोर्टर / शिपर'], 'owner_driver' => ['Owner Driver', 'वाहन मालिक ड्राइवर']],
+
+    'account_statuses' => ['draft' => ['Draft', 'ड्राफ़्ट'], 'pending_review' => ['Pending review', 'समीक्षा लंबित'], 'info_required' => ['Information required', 'जानकारी चाहिए'], 'rejected' => ['Rejected', 'अस्वीकृत'], 'approved' => ['Approved', 'स्वीकृत'], 'suspended' => ['Suspended', 'निलंबित']],
+    'verification_statuses' => ['not_started' => ['Not started', 'शुरू नहीं'], 'pending' => ['Pending', 'लंबित'], 'under_review' => ['Under review', 'समीक्षा में'], 'verified' => ['Verified', 'सत्यापित'], 'failed' => ['Failed', 'असफल'], 'rejected' => ['Rejected', 'अस्वीकृत']],
+    'association_statuses' => ['pending' => ['Pending', 'लंबित'], 'approved' => ['Approved', 'स्वीकृत'], 'rejected' => ['Rejected', 'अस्वीकृत'], 'removed' => ['Removed', 'हटाया गया'], 'withdrawn' => ['Withdrawn', 'वापस लिया']],
+    'vehicle_statuses' => ['available' => ['Available', 'उपलब्ध'], 'on_trip' => ['On trip', 'ट्रिप पर'], 'loading' => ['Loading point', 'लोडिंग पर'], 'unloading' => ['Unloading point', 'अनलोडिंग पर'], 'holding' => ['Holding', 'रुकी हुई'], 'breakdown' => ['Break down', 'ख़राब'], 'maintenance' => ['Under maintenance', 'मरम्मत में'], 'inactive' => ['Inactive', 'निष्क्रिय']],
+    'load_statuses' => ['draft' => ['Draft', 'ड्राफ़्ट'], 'open' => ['Open for bids', 'बोली के लिए खुला'], 'awarded' => ['Bid accepted', 'बोली स्वीकृत'], 'in_trip' => ['In trip', 'ट्रिप में'], 'delivered' => ['Delivered', 'डिलीवर हुआ'], 'cancelled' => ['Cancelled', 'रद्द'], 'expired' => ['Expired', 'समय समाप्त']],
+    'bid_statuses' => ['pending' => ['Pending', 'लंबित'], 'accepted' => ['Accepted', 'स्वीकृत'], 'rejected' => ['Rejected', 'अस्वीकृत'], 'withdrawn' => ['Withdrawn', 'वापस ली'], 'expired' => ['Expired', 'समय समाप्त']],
+    'trip_statuses' => ['assigned' => ['Assigned', 'सौंपी गई'], 'documents_pending' => ['Documents pending', 'दस्तावेज़ लंबित'], 'ready' => ['Ready to start', 'शुरू करने को तैयार'], 'started' => ['Started', 'शुरू'], 'at_loading' => ['At loading point', 'लोडिंग पर'], 'in_transit' => ['In transit', 'रास्ते में'], 'at_unloading' => ['At unloading point', 'अनलोडिंग पर'], 'delivered' => ['Delivered', 'डिलीवर हुआ'], 'closed' => ['Closed', 'पूर्ण'], 'cancelled' => ['Cancelled', 'रद्द']],
+    'duty_statuses' => ['active' => ['Active', 'सक्रिय'], 'rest' => ['Rest', 'आराम'], 'break' => ['Break', 'ब्रेक'], 'shutdown' => ['Shut down', 'बंद'], 'on_leave' => ['On leave', 'छुट्टी पर']],
+    'invoice_statuses' => ['pending' => ['Pending', 'बकाया'], 'partially_paid' => ['Partially paid', 'आंशिक भुगतान'], 'paid' => ['Paid', 'भुगतान हुआ'], 'overdue' => ['Overdue', 'समय पार'], 'cancelled' => ['Cancelled', 'रद्द']],
+    'payment_statuses' => ['initiated' => ['Initiated', 'शुरू'], 'success' => ['Successful', 'सफल'], 'failed' => ['Failed', 'असफल'], 'refunded' => ['Refunded', 'वापस किया']],
+
+    'company_types' => ['private_limited' => ['Private Limited', 'प्राइवेट लिमिटेड'], 'public_limited' => ['Public Limited', 'पब्लिक लिमिटेड'], 'llp' => ['LLP', 'एलएलपी'], 'partnership' => ['Partnership', 'साझेदारी'], 'proprietorship' => ['Proprietorship', 'एकल स्वामित्व'], 'other' => ['Other', 'अन्य']],
+    'industries' => ['logistics' => ['Logistics & Transportation', 'लॉजिस्टिक्स और परिवहन'], 'manufacturing' => ['Manufacturing', 'विनिर्माण'], 'fmcg' => ['FMCG', 'एफ़एमसीजी'], 'agriculture' => ['Agriculture', 'कृषि'], 'construction' => ['Construction & Infrastructure', 'निर्माण'], 'mining' => ['Mining & Minerals', 'खनन'], 'retail' => ['Retail & E-commerce', 'रिटेल और ई-कॉमर्स'], 'pharma' => ['Pharmaceuticals', 'दवा उद्योग'], 'automotive' => ['Automotive', 'ऑटोमोटिव'], 'chemicals' => ['Chemicals', 'रसायन'], 'textiles' => ['Textiles', 'वस्त्र'], 'other' => ['Other', 'अन्य']],
+    'business_natures' => ['transporter' => ['Transporter', 'ट्रांसपोर्टर'], 'shipper' => ['Shipper', 'शिपर'], 'both' => ['Both', 'दोनों']],
+    'employee_types' => ['permanent' => ['Permanent Employee', 'स्थायी कर्मचारी'], 'contract' => ['Contract Employee', 'अनुबंध कर्मचारी'], 'owner' => ['Director / Partner / Proprietor', 'निदेशक / साझेदार / मालिक'], 'agent' => ['Authorized Agent', 'अधिकृत एजेंट'], 'other' => ['Other', 'अन्य']],
+
+    'load_types' => ['ftl' => ['FTL', 'पूरा ट्रक'], 'ptl' => ['PTL', 'आंशिक लोड']],
+    'materials' => ['general' => ['General Cargo', 'सामान्य माल'], 'seeds' => ['Seeds', 'बीज'], 'fmcg' => ['FMCG', 'एफ़एमसीजी'], 'machinery' => ['Machinery', 'मशीनरी'], 'electronics' => ['Electronics', 'इलेक्ट्रॉनिक्स'], 'furniture' => ['Furniture', 'फ़र्नीचर'], 'cement' => ['Cement', 'सीमेंट'], 'liquids' => ['Liquids', 'तरल पदार्थ'], 'agriculture' => ['Agriculture Produce', 'कृषि उपज'], 'industrial' => ['Industrial Goods', 'औद्योगिक सामान'], 'construction' => ['Construction Materials', 'निर्माण सामग्री']],
+    'cargo_types' => ['general' => ['General Cargo', 'सामान्य माल'], 'construction' => ['Construction Materials', 'निर्माण सामग्री'], 'agriculture' => ['Agriculture', 'कृषि'], 'fmcg_retail' => ['FMCG & Retail', 'एफ़एमसीजी और रिटेल'], 'industrial' => ['Industrial Goods', 'औद्योगिक सामान'], 'furniture' => ['Furniture', 'फ़र्नीचर'], 'electronics' => ['Electronics', 'इलेक्ट्रॉनिक्स'], 'machinery' => ['Machinery', 'मशीनरी'], 'liquids' => ['Liquids', 'तरल पदार्थ'], 'refrigerated' => ['Refrigerated Goods', 'रेफ़्रिजरेटेड सामान'], 'hazardous' => ['Hazardous Goods', 'खतरनाक सामान']],
+    'vehicle_types' => ['mini_truck' => ['Mini Truck', 'मिनी ट्रक'], 'pickup' => ['Pickup', 'पिकअप'], 'lcv' => ['LCV', 'एलसीवी'], 'hcv' => ['HCV', 'एचसीवी'], 'trailer' => ['Trailer', 'ट्रेलर'], 'tanker' => ['Tanker', 'टैंकर'], 'tipper' => ['Tipper', 'टिपर'], 'container_truck' => ['Container Truck', 'कंटेनर ट्रक'], 'refrigerated_truck' => ['Refrigerated Truck', 'रेफ़्रिजरेटेड ट्रक']],
+    'body_types' => ['open' => ['Open Body', 'खुली बॉडी'], 'closed' => ['Closed Body', 'बंद बॉडी'], 'container' => ['Container', 'कंटेनर'], 'flatbed' => ['Flatbed', 'फ़्लैटबेड'], 'tanker' => ['Tanker', 'टैंकर'], 'tipper' => ['Tipper', 'टिपर'], 'refrigerated' => ['Refrigerated', 'रेफ़्रिजरेटेड']],
+    'body_lengths' => ['tata_ace' => ['Tata Ace', 'टाटा ऐस'], 'pickup' => ['Pickup', 'पिकअप'], 'ft_8' => ['8 ft', '8 फ़ीट'], 'ft_10' => ['10 ft', '10 फ़ीट'], 'ft_12' => ['12 ft', '12 फ़ीट'], 'ft_14' => ['14 ft', '14 फ़ीट'], 'ft_17' => ['17 ft', '17 फ़ीट'], 'ft_20' => ['20 ft', '20 फ़ीट'], 'ft_22' => ['22 ft', '22 फ़ीट'], 'ft_24' => ['24 ft', '24 फ़ीट'], 'ft_32' => ['32 ft', '32 फ़ीट'], 'ft_40' => ['40 ft', '40 फ़ीट']],
+    'payload_classes' => [
+        'under_1' => ['Under 1 Ton', '1 टन से कम', ['tons_min' => 0, 'tons_max' => 0.99]], 't_1' => ['1 Ton', '1 टन', ['tons_min' => 1, 'tons_max' => 1.99]],
+        't_2' => ['2 Ton', '2 टन', ['tons_min' => 2, 'tons_max' => 2.99]], 't_3' => ['3 Ton', '3 टन', ['tons_min' => 3, 'tons_max' => 4.99]],
+        't_5' => ['5 Ton', '5 टन', ['tons_min' => 5, 'tons_max' => 6.99]], 't_7' => ['7 Ton', '7 टन', ['tons_min' => 7, 'tons_max' => 9.99]],
+        't_10' => ['10 Ton', '10 टन', ['tons_min' => 10, 'tons_max' => 15.99]], 't_16' => ['16 Ton', '16 टन', ['tons_min' => 16, 'tons_max' => 19.99]],
+        't_20' => ['20 Ton', '20 टन', ['tons_min' => 20, 'tons_max' => 24.99]], 't_25' => ['25 Ton', '25 टन', ['tons_min' => 25, 'tons_max' => 29.99]],
+        't_30_plus' => ['30+ Ton', '30+ टन', ['tons_min' => 30, 'tons_max' => null]],
+    ],
+    'permit_types' => ['national' => ['National Permit', 'नेशनल परमिट'], 'state' => ['State Permit', 'स्टेट परमिट']],
+
+    'genders' => ['male' => ['Male', 'पुरुष'], 'female' => ['Female', 'महिला'], 'other' => ['Other', 'अन्य']],
+    'address_types' => ['registered' => ['Registered', 'पंजीकृत'], 'operating' => ['Operating / Factory', 'संचालन / फ़ैक्टरी']],
+    'policy_types' => ['terms' => ['Terms & Conditions', 'नियम और शर्तें'], 'privacy' => ['Privacy Policy', 'गोपनीयता नीति'], 'aadhaar_consent' => ['Aadhaar Consent', 'आधार सहमति']],
+    'otp_channels' => ['sms' => ['SMS', 'एसएमएस'], 'email' => ['Email', 'ईमेल']],
+    'otp_purposes' => ['register' => ['Register', 'पंजीकरण'], 'login' => ['Login', 'लॉगिन'], 'forgot_password' => ['Forgot password', 'पासवर्ड भूल गए'], 'trip_start' => ['Trip start', 'ट्रिप शुरू']],
+    'verification_types' => ['aadhaar' => ['Aadhaar', 'आधार'], 'pan' => ['PAN', 'पैन'], 'gstin' => ['GSTIN', 'जीएसटीआईएन'], 'cin' => ['CIN / LLPIN', 'सीआईएन'], 'dl' => ['Driving Licence', 'ड्राइविंग लाइसेंस'], 'rc' => ['RC', 'आरसी'], 'insurance' => ['Insurance', 'बीमा'], 'puc' => ['PUC', 'पीयूसी'], 'fitness' => ['Fitness', 'फ़िटनेस']],
+    'conversation_types' => ['load' => ['Load', 'लोड'], 'trip' => ['Trip', 'ट्रिप'], 'driver' => ['Driver', 'ड्राइवर']],
+    'payment_methods' => ['cash' => ['Cash', 'नकद'], 'bank_transfer' => ['Bank transfer', 'बैंक ट्रांसफ़र'], 'upi' => ['UPI', 'यूपीआई'], 'gateway' => ['Payment gateway', 'पेमेंट गेटवे']],
+    'report_actions' => ['dismissed' => ['Dismissed', 'खारिज'], 'post_removed' => ['Post removed', 'पोस्ट हटाई'], 'user_blocked' => ['User blocked', 'यूज़र ब्लॉक']],
+    'expense_types' => ['fuel' => ['Fuel', 'ईंधन'], 'toll' => ['Toll', 'टोल'], 'driver_allowance' => ['Driver allowance', 'ड्राइवर भत्ता'], 'loading' => ['Loading / Unloading', 'लोडिंग / अनलोडिंग'], 'repair' => ['Repair', 'मरम्मत'], 'other' => ['Other', 'अन्य']],
+    'alert_types' => ['delayed' => ['Shipment delayed', 'शिपमेंट में देरी'], 'pickup_missed' => ['Pickup missed', 'पिकअप छूटा'], 'stationary' => ['Vehicle stationary / unresponsive', 'गाड़ी रुकी हुई'], 'eta_changed' => ['ETA significantly changed', 'पहुँचने का समय बदला'], 'no_suitable_bid' => ['No suitable bid', 'उचित बोली नहीं'], 'pod_pending' => ['POD pending', 'POD लंबित'], 'document_expiry' => ['Document expiring', 'दस्तावेज़ की समय सीमा']],
+    'post_types' => ['road_update' => ['Road Update', 'सड़क की जानकारी'], 'logistics_update' => ['Logistics Update', 'लॉजिस्टिक्स जानकारी'], 'announcement' => ['Announcement', 'घोषणा'], 'general' => ['General', 'सामान्य']],
+    'incident_types' => ['accident' => ['Accident', 'दुर्घटना'], 'breakdown' => ['Breakdown', 'ख़राबी'], 'road_closure' => ['Road Closure', 'सड़क बंद'], 'traffic' => ['Traffic', 'ट्रैफ़िक'], 'weather' => ['Weather', 'मौसम'], 'other' => ['Other', 'अन्य']],
+
+    'roles' => ['company_admin' => ['Company Admin', null], 'authorized_representative' => ['Authorized Representative', null], 'operations_manager' => ['Operations Manager', null], 'fleet_manager' => ['Fleet Manager', null], 'driver_association_manager' => ['Driver Association Manager', null], 'document_compliance_manager' => ['Document / Compliance Manager', null], 'finance_manager' => ['Finance Manager', null], 'viewer' => ['Viewer', null], 'platform_admin' => ['Wheeltrack Admin', null], 'platform_reviewer' => ['Wheeltrack Reviewer', null]],
+    'permissions' => ['overview' => ['Overview', null], 'profile' => ['Company Profile', null], 'representatives' => ['Representatives', null], 'vehicles' => ['Vehicles', null], 'drivers' => ['Drivers', null], 'assignments' => ['Vehicle Assignment', null], 'documents' => ['Documents', null], 'audit' => ['Audit History', null], 'loads' => ['Loads', null], 'bids' => ['Bids', null], 'trips' => ['Trips', null], 'payments' => ['Payments & Invoices', null], 'messages' => ['Messages', null]],
+
+    'document_types' => [
+        'company_pan' => ['Company PAN Card', null, ['applies_to' => 'company', 'is_mandatory' => true]],
+        'gst_certificate' => ['GST Registration Certificate', null, ['applies_to' => 'company']],
+        'incorporation' => ['Incorporation Certificate', null, ['applies_to' => 'company']],
+        'udyam' => ['Udyam Registration', null, ['applies_to' => 'company']],
+        'address_proof' => ['Business Address Proof', null, ['applies_to' => 'company', 'is_mandatory' => true, 'has_expiry' => true]],
+        'authorized_proof' => ['Authorized Person Proof', null, ['applies_to' => 'company', 'is_mandatory' => true]],
+        'bank_proof' => ['Bank Statement / Business Proof', null, ['applies_to' => 'company']],
+        'partnership_deed' => ['Partnership Deed', null, ['applies_to' => 'company']],
+        'board_resolution' => ['Board Resolution / LLP Authorization', null, ['applies_to' => 'company']],
+        'employment_letter' => ['Joining / Appointment Letter', null, ['applies_to' => 'member']],
+        'identity_proof' => ['Identity Proof', null, ['applies_to' => 'member']],
+        'aadhaar_front' => ['Aadhaar Front', null, ['applies_to' => 'driver']],
+        'aadhaar_back' => ['Aadhaar Back', null, ['applies_to' => 'driver']],
+        'driver_pan' => ['PAN Card', null, ['applies_to' => 'driver']],
+        'profile_photo' => ['Profile Photo', null, ['applies_to' => 'driver', 'is_mandatory' => true]],
+        'driving_licence' => ['Driving Licence', null, ['applies_to' => 'driver', 'has_expiry' => true]],
+        'rc' => ['Registration Certificate', null, ['applies_to' => 'vehicle', 'is_mandatory' => true, 'has_expiry' => true]],
+        'insurance' => ['Insurance', null, ['applies_to' => 'vehicle', 'is_mandatory' => true, 'has_expiry' => true]],
+        'puc' => ['PUC', null, ['applies_to' => 'vehicle', 'is_mandatory' => true, 'has_expiry' => true]],
+        'fitness' => ['Fitness Certificate', null, ['applies_to' => 'vehicle', 'is_mandatory' => true, 'has_expiry' => true]],
+        'permit' => ['Permit', null, ['applies_to' => 'vehicle', 'has_expiry' => true]],
+        'pod' => ['Proof of Delivery', null, ['applies_to' => 'trip']],
+        'eway_bill' => ['E-way Bill', null, ['applies_to' => 'trip']],
+        'invoice' => ['Invoice', null, ['applies_to' => 'trip']],
+        'post_media' => ['Post Media', null, ['applies_to' => 'post']],
+        'message_attachment' => ['Message Attachment', null, ['applies_to' => 'message']],
+    ],
+];

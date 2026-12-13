@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+@source '../**/*.blade.php';
+@source '../**/*.vue';
+
+/* Same brand colours as the existing screens. */
+@theme {
+    --color-brand: #ef1017;
+    --color-brand-dark: #c9000b;
+    --color-ink: #20242c;
+    --color-muted: #667085;
+    --color-line: #e2e5e9;
+    --color-soft: #f6f7f9;
+    --font-sans: Arial, Helvetica, sans-serif;
+}
