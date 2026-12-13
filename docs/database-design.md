@@ -1,7 +1,7 @@
 # Wheeltrack: Database Design (Laravel + MySQL 8)
 
-Status: implemented as migrations in `backend/database/migrations` (local database `wheeltrack`). Decisions D1 to D4 accepted as assumed on 13 December 2026.
-Source: `Initial structure.xlsx` (tabs DriverTransporter and Manufacturer-Supplier), the current mockup, and `database/transporter_schema.sql`.
+Status: implemented as migrations in `database/migrations` (local database `wheeltrack`). Decisions D1 to D4 accepted as assumed on 13 December 2026.
+Source: `Initial structure.xlsx` (tabs DriverTransporter and Manufacturer-Supplier), the earlier mockup, and the earlier `database/transporter_schema.sql` (both in Git history up to commit `c45d8ce`).
 
 ## 1. ID rules
 

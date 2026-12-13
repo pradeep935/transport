@@ -1,11 +1,13 @@
-DirectoryIndex index.php index.html
+# Laravel app; run it with: php artisan serve --port=8010
+# MAMP must not serve these files (.env holds secrets): only this machine gets in,
+# and it is sent on to the running app.
+Require local
 
-# On this machine the old mockup pages send the visitor to the Laravel app
-# (php artisan serve --port=8010 inside backend/). Remove this block to see the mockup again.
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteCond %{HTTP_HOST} ^localhost(:[0-9]+)?$
     RewriteRule ^(login|register)(\.php|\.html|/.*)?$ http://localhost:8010/$1 [R=302,L]
-    RewriteCond %{HTTP_HOST} ^localhost(:[0-9]+)?$
     RewriteRule ^ http://localhost:8010/ [R=302,L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
 </IfModule>

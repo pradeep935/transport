@@ -1,7 +1,7 @@
 # Wheeltrack: Work Plan
 
 Backend: Laravel (current stable release) with MySQL 8. The current screens stay; sample data is replaced by API calls.
-Database: see [database-design.md](database-design.md). Code: `backend/`.
+Database: see [database-design.md](database-design.md). Code: the project root.
 
 "Days" are rough working days for one experienced Laravel developer. They are planning figures, not a commitment, and exclude waiting for providers.
 
@@ -85,7 +85,7 @@ Database: see [database-design.md](database-design.md). Code: `backend/`.
 
 | ID | State |
 |---|---|
-| T-101 | Part done: Laravel 13 + Vue 3 project in `backend/`, running locally. Staging server and backup wait for C-02. |
+| T-101 | Part done: Laravel 13 + Vue 3 project in the repository root, running locally. Staging server and backup wait for C-02. |
 | T-102, T-103 | Done: master tables with fixed IDs, 36 states and 774 cities; account, party, organization, member and driver tables. |
 | T-104 | Done: register (both OTPs, consent), login by password or OTP, forgot password and user ID. OTPs are written to a local log file; an SMS and email provider is still needed. |
 | T-105 | Done: party isolation through Laravel Policies, role and per-representative permissions, tests that another party is refused. |
@@ -114,8 +114,4 @@ A task is done only with automated tests for its rules, including one test that 
 
 ## Fix before anything goes online
 
-| ID | Item |
-|---|---|
-| S-01 | The mockup screens under `app/` open without login. Do not publish them as a live product. |
-| S-02 | `database/` is served by the web server. In Laravel only `public/` is served. |
-| S-03 | `tmp/screenshots` is committed to Git. Remove it from the repository. |
+S-01 to S-03 (mockup open without login, `database/` served by the web server, committed screenshots) are closed: the mockup and those folders were removed from the repository. They remain in Git history up to commit `c45d8ce`.
