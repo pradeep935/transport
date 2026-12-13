@@ -59,6 +59,8 @@ class DatabaseDesignTest extends TestCase
             'bid_statuses' => Enums\BidStatus::class, 'trip_statuses' => Enums\TripStatus::class,
             'duty_statuses' => Enums\DutyStatus::class, 'invoice_statuses' => Enums\InvoiceStatus::class,
             'payment_statuses' => Enums\PaymentStatus::class, 'languages' => Enums\Language::class,
+            'signup_types' => Enums\SignupType::class, 'policy_types' => Enums\PolicyType::class,
+            'otp_purposes' => Enums\OtpPurpose::class, 'otp_channels' => Enums\OtpChannel::class,
         ];
 
         foreach ($map as $table => $enum) {

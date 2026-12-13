@@ -57,7 +57,8 @@ expense_types         fuel, toll, driver_allowance, loading, repair, other
 alert_types           delayed, pickup_missed, stationary, eta_changed, no_suitable_bid, pod_pending, document_expiry
 genders               male, female, other
 address_types         registered, operating
-policy_types          terms, privacy, aadhaar_consent
+policy_types          terms, privacy, aadhaar_consent, company_terms, company_privacy
+signup_types          driver, transporter, manufacturer
 otp_channels          sms, email
 otp_purposes          register, login, forgot_password, trip_start
 verification_types    aadhaar, pan, gstin, cin, dl, rc, insurance, puc, fitness
@@ -89,8 +90,9 @@ Status master tables (same shape):
 
 ```
 users [soft]            mobile (unique), mobile_verified_at?, email? (unique), email_verified_at?,
-                        password, language_id->languages, last_login_at?
+                        password, language_id->languages, signup_type_id->signup_types, last_login_at?
 otp_codes               user_id?->users, otp_channel_id->otp_channels, destination, otp_purpose_id->otp_purposes, code_hash, attempts, expires_at, used_at?
+onboarding_drafts       user_id->users (unique), data (encrypted: registration answers not yet submitted), submitted_at?
 policy_versions         policy_type_id->policy_types, version, body, published_at
 consents                user_id->users, policy_version_id->policy_versions, accepted_at, ip_address
 
@@ -268,3 +270,13 @@ Laravel's built-in tables (`personal_access_tokens`, `jobs`, `failed_jobs`, `cac
 | D4 | Who pays GST and who raises the invoice? | Carrier raises it to the load poster. |
 | D5 | Where do fuel use and empty kilometres come from? | Typed into `trip_expenses`; empty KM needs GPS history. |
 | D6 | Business partner modules (Parts, Insurance, GPS, Vehicle Manufacturer) | Not designed: the sheet lists only their names. |
+
+## Columns added after the first design
+
+| Table | Columns | Why |
+|---|---|---|
+| `organization_members` | `name`, `deactivated_at` | Representative's name; turning a representative's access off without deleting history |
+| `admins` | `disabled_at`, `two_factor_secret` (encrypted), `two_factor_confirmed_at` | Staff management and two-factor login |
+
+When a member has rows in `member_permissions`, those replace the role's permissions; without rows the role applies.
+

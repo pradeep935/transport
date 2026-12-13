@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\Language;
+use App\Enums\SignupType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -15,10 +16,11 @@ class UserFactory extends Factory
     {
         return [
             'mobile' => fake()->unique()->numerify('9#########'),
-            'mobile_verified_at' => now(),
+            'mobile_verified_at' => date('Y-m-d H:i:s'),
             'email' => fake()->unique()->safeEmail(),
             'password' => 'password-123',
             'language_id' => Language::En->value,
+            'signup_type_id' => SignupType::Driver->value,
         ];
     }
 }

@@ -257,7 +257,8 @@
   function siteFooter() {
     const s = page.screen;
     const onboarding = /^(driver|owner|transporter|company):/.test(s) || /^business-(oem|insurance|gps|vehicle)$/.test(s) || /-register$/.test(s);
-    if (onboarding) return "";
+    // Login must fit one screen; its header already has the call link.
+    if (onboarding || s === "login") return "";
     const partner = page.screen === "business-partner" || page.screen === "register-business";
     const title = partner ? "Not sure which category fits your business?" : "Need help with Wheeltrack?";
     const text = partner ? "Talk to our partner team and we'll help you choose." : "Talk to our team and we'll guide you through it.";

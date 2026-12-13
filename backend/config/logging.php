@@ -52,6 +52,12 @@ return [
 
     'channels' => [
 
+        // Local development only: OTPs are written here until an SMS / email provider is connected.
+        'otp' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/otp.log'),
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

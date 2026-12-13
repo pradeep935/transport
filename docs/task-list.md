@@ -86,9 +86,27 @@ Database: see [database-design.md](database-design.md). Code: `backend/`.
 | ID | State |
 |---|---|
 | T-101 | Part done: Laravel 13 + Vue 3 project in `backend/`, running locally. Staging server and backup wait for C-02. |
-| T-102 | Done: master tables and seeders with fixed IDs, enums, 36 states and 774 cities. |
-| T-103 | Done: account, party, organization, member and driver tables. |
-| Later tables | Migrations for all 88 design tables already exist; their screens and rules are still to be built. |
+| T-102, T-103 | Done: master tables with fixed IDs, 36 states and 774 cities; account, party, organization, member and driver tables. |
+| T-104 | Done: register (both OTPs, consent), login by password or OTP, forgot password and user ID. OTPs are written to a local log file; an SMS and email provider is still needed. |
+| T-105 | Done: party isolation through Laravel Policies, role and per-representative permissions, tests that another party is refused. |
+| T-106 | Done in code: private storage, type and size checks, permitted downloads, virus scan hook (`FILE_SCANNER`). A scanner must be installed on the server. |
+| T-107 | Done: admin actions and customers' changes are logged; each company sees its own log. |
+| T-201 | Done with manual verification. Aadhaar, licence and RC are not checked online (C-04). |
+| T-202 | Done: company registration with the primary representative; more representatives are added from the dashboard with mobile and email OTP, roles and permissions. |
+| T-203 | Done: manufacturers fill the full company form (details, representative, identity, KYC, documents, review). |
+| T-204 | Done: review queues, approve, reject, ask for more, suspend, restore, vehicle approval, reported posts and user blocking, staff accounts, two-factor login. |
+| T-205, T-206 | Done: driver requests (accept, reject, withdraw), vehicles, documents with renewal history, vehicle assignment to drivers. |
+| T-301 to T-306 | Done: load to payment. Loads, Trips and Payments lists are paged (20 rows) and filtered on the server. Home, Track and Analytics still read all of a party's loads. |
+| T-307 | Done: home figures and in-app alerts. No push, SMS or email notifications. |
+| T-308 | Not done: needs a staging server and real users. |
+| T-401 to T-403 | Not done: need providers (C-03, C-04). |
+| T-404 | Part done: expiring vehicle papers show as alerts. Reminders by SMS or email need T-401. |
+| T-501 to T-503 | Done: messages, community feed, reports, post removal, user blocking. |
+| T-504 | Done: analytics and trip expenses. |
+| T-505 | Done: English and Hindi on the screens. Legal policy text and some server validation messages stay in English. |
+| T-601, T-602 | Not done: Android driver app and maps. |
+| T-603 | Not done: payment gateway (D3, C-06). Payments are recorded by hand. |
+| Screens | Landing, registration type, business partner pages, owner driver and transporter driver dashboards, company profile, representatives, vehicle assignment, documents and audit are built. Business partner categories have no online registration, as in the mockup. |
 
 ## Testing rule for every task
 

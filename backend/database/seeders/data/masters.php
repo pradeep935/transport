@@ -42,7 +42,8 @@ return [
 
     'genders' => ['male' => ['Male', 'पुरुष'], 'female' => ['Female', 'महिला'], 'other' => ['Other', 'अन्य']],
     'address_types' => ['registered' => ['Registered', 'पंजीकृत'], 'operating' => ['Operating / Factory', 'संचालन / फ़ैक्टरी']],
-    'policy_types' => ['terms' => ['Terms & Conditions', 'नियम और शर्तें'], 'privacy' => ['Privacy Policy', 'गोपनीयता नीति'], 'aadhaar_consent' => ['Aadhaar Consent', 'आधार सहमति']],
+    'policy_types' => ['terms' => ['Terms & Conditions', 'नियम और शर्तें'], 'privacy' => ['Privacy Policy', 'गोपनीयता नीति'], 'aadhaar_consent' => ['Aadhaar Consent', 'आधार सहमति'], 'company_terms' => ['Company Terms & Conditions', 'कंपनी नियम और शर्तें'], 'company_privacy' => ['Company Privacy Policy', 'कंपनी गोपनीयता नीति']],
+    'signup_types' => ['driver' => ['Driver', 'ड्राइवर'], 'transporter' => ['Transporter / Shipper', 'ट्रांसपोर्टर / शिपर'], 'manufacturer' => ['Manufacturer / Supplier', 'निर्माता / सप्लायर']],
     'otp_channels' => ['sms' => ['SMS', 'एसएमएस'], 'email' => ['Email', 'ईमेल']],
     'otp_purposes' => ['register' => ['Register', 'पंजीकरण'], 'login' => ['Login', 'लॉगिन'], 'forgot_password' => ['Forgot password', 'पासवर्ड भूल गए'], 'trip_start' => ['Trip start', 'ट्रिप शुरू']],
     'verification_types' => ['aadhaar' => ['Aadhaar', 'आधार'], 'pan' => ['PAN', 'पैन'], 'gstin' => ['GSTIN', 'जीएसटीआईएन'], 'cin' => ['CIN / LLPIN', 'सीआईएन'], 'dl' => ['Driving Licence', 'ड्राइविंग लाइसेंस'], 'rc' => ['RC', 'आरसी'], 'insurance' => ['Insurance', 'बीमा'], 'puc' => ['PUC', 'पीयूसी'], 'fitness' => ['Fitness', 'फ़िटनेस']],

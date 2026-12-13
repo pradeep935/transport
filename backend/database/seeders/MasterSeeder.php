@@ -22,7 +22,7 @@ class MasterSeeder extends Seeder
     public function run(): void
     {
         $masters = require __DIR__.'/data/masters.php';
-        $now = now();
+        $now = date('Y-m-d H:i:s');
 
         DB::transaction(function () use ($masters, $now) {
             foreach ($masters as $table => $rows) {

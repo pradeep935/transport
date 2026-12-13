@@ -1,1 +1,11 @@
 DirectoryIndex index.php index.html
+
+# On this machine the old mockup pages send the visitor to the Laravel app
+# (php artisan serve --port=8010 inside backend/). Remove this block to see the mockup again.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^localhost(:[0-9]+)?$
+    RewriteRule ^(login|register)(\.php|\.html|/.*)?$ http://localhost:8010/$1 [R=302,L]
+    RewriteCond %{HTTP_HOST} ^localhost(:[0-9]+)?$
+    RewriteRule ^ http://localhost:8010/ [R=302,L]
+</IfModule>

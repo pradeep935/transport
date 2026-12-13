@@ -22,7 +22,7 @@ class LocationSeeder extends Seeder
     public function run(): void
     {
         $locations = json_decode(file_get_contents(__DIR__.'/data/locations.json'), true, flags: JSON_THROW_ON_ERROR);
-        $now = now();
+        $now = date('Y-m-d H:i:s');
 
         DB::transaction(function () use ($locations, $now) {
             $order = 0;
