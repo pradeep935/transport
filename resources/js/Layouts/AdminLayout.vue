@@ -8,7 +8,7 @@ defineProps({ title: String });
 const page = usePage();
 const admin = computed(() => page.props.admin);
 const errors = computed(() => Object.values(page.props.errors));
-const menu = computed(() => [['/admin', 'Registrations', 'users'], ['/admin/vehicles', 'Vehicles', 'truck'], ['/admin/reports', 'Reported Posts', 'chat'], ...(admin.value.platformAdmin ? [['/admin/staff', 'Staff', 'idCard']] : []), ['/admin/audit', 'Audit Log', 'chart'], ['/admin/security', 'Security', 'shield']]);
+const menu = computed(() => [['/admin', 'Registrations', 'users'], ['/admin/vehicles', 'Vehicles', 'truck'], ['/admin/reports', 'Reported Posts', 'chat'], ...(admin.value.platformAdmin ? [['/admin/staff', 'Staff', 'idCard'], ['/admin/services', 'Services & Keys', 'gear']] : []), ['/admin/audit', 'Audit Log', 'chart'], ['/admin/security', 'Security', 'shield']]);
 const active = (href) => {
     const path = page.url.split('?')[0];
     return href === '/admin' ? path === href || path.startsWith('/admin/accounts') : path.startsWith(href);

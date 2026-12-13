@@ -77,8 +77,7 @@ Database: see [database-design.md](database-design.md). Code: the project root.
 
 | ID | Task | Needs | Days | Done when |
 |---|---|---|---|---|
-| T-601 | Android driver app sending location in the background | Phase 3 | 15 | Location arrives with the screen off |
-| T-602 | Maps, road distance, ETA, delay and stationary alerts | T-601 | 6 | Alerts match real movement |
+| T-602 | Maps, road distance, ETA, delay and stationary alerts | GPS device or provider | 6 | Alerts match real movement |
 | T-603 | Online payment through a licensed gateway | D3, C-06 | 8 | Reconciliation report matches the gateway |
 
 ## Progress (13 December 2026)
@@ -104,7 +103,7 @@ Database: see [database-design.md](database-design.md). Code: the project root.
 | T-501 to T-503 | Done: messages, community feed, reports, post removal, user blocking. |
 | T-504 | Done: analytics and trip expenses. |
 | T-505 | Done: English and Hindi on the screens. Legal policy text and some server validation messages stay in English. |
-| T-601, T-602 | Not done: Android driver app and maps. |
+| T-602 | Not done: maps. A mobile app is out of scope. |
 | T-603 | Not done: payment gateway (D3, C-06). Payments are recorded by hand. |
 | Screens | Landing, registration type, business partner pages, owner driver and transporter driver dashboards, company profile, representatives, vehicle assignment, documents and audit are built. Business partner categories have no online registration, as in the mockup. |
 

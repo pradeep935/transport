@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Enums\AccountStatus;
 use App\Enums\Language;
 use App\Enums\PartyType;
+use App\Models\ServiceSetting;
 use App\Support\Alerts;
 use App\Support\Workspace;
 use Illuminate\Http\Request;
@@ -46,6 +47,8 @@ class HandleInertiaRequests extends Middleware
                 ? $user->only('id', 'mobile', 'email') + ['language' => $user->language_id === Language::Hi->value ? 'hi' : 'en'] : null],
             'admin' => fn () => $request->is('admin', 'admin/*') && ($admin = $request->user('admin'))
                 ? ['name' => $admin->name, 'platformAdmin' => $admin->isPlatformAdmin()] : null,
+            // Support number and links, as saved in the admin panel.
+            'contact' => fn () => (object) ServiceSetting::active('contact'),
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
             ],

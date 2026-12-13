@@ -33,6 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => $request->is('admin', 'admin/*') ? '/admin' : '/dashboard');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Service keys typed in the admin panel are never written to the session.
+        $exceptions->dontFlash('values');
         // Expired page or too many requests: go back with a message instead of an error screen.
         $exceptions->respond(function ($response) {
             $message = [419 => 'The page expired. Please try again.', 429 => 'Too many requests. Please wait a minute.'][$response->getStatusCode()] ?? null;

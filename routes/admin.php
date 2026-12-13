@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SecurityController;
+use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Middleware\EnsureStaffActive;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,9 @@ Route::prefix('admin')->group(function () {
         Route::post('staff', [StaffController::class, 'store']);
         Route::post('staff/{staff}/toggle', [StaffController::class, 'toggle']);
         Route::post('staff/{staff}/reset-two-factor', [StaffController::class, 'resetTwoFactor']);
+        Route::get('services', [ServiceController::class, 'index']);
+        Route::post('services/mail/test', [ServiceController::class, 'testMail'])->middleware('throttle:5,1');
+        Route::post('services/{code}', [ServiceController::class, 'update']);
         Route::get('security', [SecurityController::class, 'show']);
         Route::post('security/start', [SecurityController::class, 'start']);
         Route::post('security/confirm', [SecurityController::class, 'confirm']);

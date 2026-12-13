@@ -8,6 +8,8 @@ defineProps({ title: String });
 const page = usePage();
 const ws = computed(() => page.props.ws);
 const errors = computed(() => Object.values(page.props.errors));
+const contact = computed(() => page.props.contact);
+const phone = computed(() => contact.value.phone?.replace(/[^+0-9]/g, ''));
 
 // [screen, label, icon, permission]
 const company = () => [['company/profile', 'Company Profile', 'factory', 'profile'], ['company/representatives', 'Representatives', 'driver', 'representatives'], ['company/assignments', 'Vehicle Assignment', 'handshake', 'assignments'], ['company/documents', 'Documents & Compliance', 'idCard', 'documents'], ['company/audit', 'Audit Log', 'shield', 'audit']];
@@ -46,7 +48,7 @@ const find = () => router.get('/app/track', { q: search.value });
                     <LangSwitch />
                     <form class="op-search" @submit.prevent="find"><input v-model="search" placeholder="Search load, vehicle, driver" aria-label="Search"></form>
                     <Link class="op-icon-btn" href="/app/more?tab=notifications" aria-label="Notifications"><Icon name="bell" /><i v-if="ws.alerts.length">{{ ws.alerts.length }}</i></Link>
-                    <a class="op-call" href="tel:+18005550199"><Icon name="phone" /><span>Call Us</span></a>
+                    <a v-if="phone" class="op-call" :href="`tel:${phone}`"><Icon name="phone" /><span>Call Us</span></a>
                 </div>
             </header>
             <div class="db-body">
@@ -55,7 +57,16 @@ const find = () => router.get('/app/track', { q: search.value });
                 <p v-if="page.props.flash.status" class="wt-status" role="status">{{ page.props.flash.status }}</p>
                 <p v-if="errors.length" class="form-alert" role="alert">{{ errors.join(' ') }}</p>
                 <slot />
-                <footer class="op-foot"><a href="tel:+18005550199">Connect us</a><a href="#">About us</a><a href="/partners">Business</a><a href="tel:+18005550199">Help</a><a href="#">Instagram</a><a href="#">LinkedIn</a><a href="/">Company website</a><a href="#">Mail us</a></footer>
+                <footer class="op-foot">
+                    <a v-if="phone" :href="`tel:${phone}`">Connect us</a>
+                    <a v-if="contact.about_url" :href="contact.about_url">About us</a>
+                    <a href="/partners">Business</a>
+                    <a v-if="phone" :href="`tel:${phone}`">Help</a>
+                    <a v-if="contact.instagram_url" :href="contact.instagram_url" target="_blank" rel="noopener">Instagram</a>
+                    <a v-if="contact.linkedin_url" :href="contact.linkedin_url" target="_blank" rel="noopener">LinkedIn</a>
+                    <a href="/">Company website</a>
+                    <a v-if="contact.email" :href="`mailto:${contact.email}`">Mail us</a>
+                </footer>
             </div>
         </section>
     </main>

@@ -1,8 +1,10 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 import PublicLayout from '../../Layouts/PublicLayout.vue';
 
 defineProps({ category: Object });
+const phone = computed(() => usePage().props.contact.phone?.replace(/[^+0-9]/g, ''));
 </script>
 
 <template>
@@ -12,7 +14,7 @@ defineProps({ category: Object });
             <div class="card panel">
                 <h2>{{ category.title }}</h2>
                 <p class="notice">Online registration for this category is not open yet. Call our partner team to get started.</p>
-                <a class="btn full" href="tel:+18005550199">Call Partner Team</a>
+                <a v-if="phone" class="btn full" :href="`tel:${phone}`">Call Partner Team</a>
                 <Link class="btn ghost full" href="/join">Return to Registration</Link>
             </div>
             <img class="card" :src="`/images/${category.image}`" alt="">
