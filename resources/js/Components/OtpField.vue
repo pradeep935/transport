@@ -6,5 +6,5 @@ const model = defineModel();
 </script>
 
 <template>
-    <Field v-model="model" :label="label" :error="error" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit OTP" required />
+    <Field v-model="model" :label="label" :error="error" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP" required />
 </template>

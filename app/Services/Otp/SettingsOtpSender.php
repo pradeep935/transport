@@ -3,12 +3,12 @@
 namespace App\Services\Otp;
 
 use App\Enums\OtpChannel;
-use App\Models\ServiceSetting;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 use Throwable;
 
 /**
- * Email OTPs go through the account in the admin panel. Without one, and for SMS until a provider
+ * Email OTPs go through the admin panel's SMTP account or PHP mail(). Without either, and for SMS until a provider
  * is connected, the code goes to the log, which works on developer machines only.
  */
 class SettingsOtpSender implements OtpSender
@@ -17,7 +17,14 @@ class SettingsOtpSender implements OtpSender
 
     public function send(OtpChannel $channel, string $destination, string $code): void
     {
-        if ($channel !== OtpChannel::Email || ! ServiceSetting::active('mail')) {
+        if ($channel !== OtpChannel::Email || ! ServiceMail::ready()) {
+            // Only a developer machine can read the code from the log; elsewhere say so on the form.
+            if (! app()->environment('local', 'testing')) {
+                report(new RuntimeException("No {$channel->name} OTP provider is configured."));
+
+                throw ValidationException::withMessages(['otp' => 'OTP sending is not set up yet. Please contact Wheeltrack support.']);
+            }
+
             $this->log->send($channel, $destination, $code);
 
             return;

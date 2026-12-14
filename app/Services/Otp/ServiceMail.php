@@ -5,12 +5,26 @@ namespace App\Services\Otp;
 use App\Models\ServiceSetting;
 use Illuminate\Support\Facades\Mail;
 
-/** Sends through the SMTP account saved in the admin panel. */
+/** Sends through the SMTP account saved in the admin panel, or through PHP mail() when there is none. */
 class ServiceMail
 {
+    public function __construct(private PhpMail $php) {}
+
+    public static function ready(): bool
+    {
+        return ServiceSetting::active('mail') || config('otp.php_mail_from');
+    }
+
     public function send(string $to, string $subject, string $text): void
     {
         $saved = ServiceSetting::active('mail');
+
+        if (! $saved) {
+            $this->php->send($to, $subject, $text, config('otp.php_mail_from'), config('app.name'));
+
+            return;
+        }
+
         $port = (int) ($saved['port'] ?? 587);
 
         config(['mail.mailers.service' => [

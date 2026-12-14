@@ -12,6 +12,8 @@ const step = computed(() => {
     return props.pending.mobileVerified && props.pending.emailVerified ? 'password' : 'verify';
 });
 
+const chosenName = computed(() => props.types.find((type) => type.id === props.chosen)?.name);
+
 const contact = useForm({ signup_type_id: props.chosen ?? 1, language_id: 1, mobile: '', email: '' });
 const codes = { mobile: useForm({ channel: 'mobile', code: '' }), email: useForm({ channel: 'email', code: '' }) };
 const finish = useForm({ password: '', password_confirmation: '', terms: false, privacy: false });
@@ -23,24 +25,27 @@ function verify(channel) {
 
 <template>
     <Head title="Register" />
-    <AuthLayout>
+    <AuthLayout :back="chosenName ? '/join' : '/'">
         <h1>Create Account</h1>
 
         <form v-if="step === 'contact'" @submit.prevent="contact.post('/register')">
-            <Field label="I am registering as" :error="contact.errors.signup_type_id">
+            <!-- The type picked on the Join page is sent with the form; only a direct visit has to choose it here. -->
+            <p v-if="chosenName" class="auth-chosen"><span>I am registering as</span> <strong>{{ chosenName }}</strong></p>
+            <Field v-else label="I am registering as" :error="contact.errors.signup_type_id">
                 <template #default="{ id }">
                     <select :id="id" v-model="contact.signup_type_id">
                         <option v-for="type in types" :key="type.id" :value="type.id">{{ type.name }}</option>
                     </select>
                 </template>
             </Field>
-            <Field label="Preferred language" :error="contact.errors.language_id">
-                <template #default="{ id }">
-                    <select :id="id" v-model="contact.language_id">
-                        <option v-for="language in languages" :key="language.id" :value="language.id">{{ language.name }}</option>
-                    </select>
-                </template>
-            </Field>
+            <fieldset class="auth-radios">
+                <legend>Preferred language</legend>
+                <label v-for="language in languages" :key="language.id">
+                    <input v-model="contact.language_id" type="radio" name="language_id" :value="language.id">
+                    <span data-no-translate>{{ language.name }}</span>
+                </label>
+                <p v-if="contact.errors.language_id" class="field-error" role="alert">{{ contact.errors.language_id }}</p>
+            </fieldset>
             <Field v-model="contact.mobile" label="Mobile Number" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98XXXXXXXX" :error="contact.errors.mobile" required />
             <Field v-model="contact.email" label="Email ID" type="email" autocomplete="email" placeholder="you@example.com" :error="contact.errors.email" required />
             <p v-if="contact.errors.otp" class="field-error" role="alert">{{ contact.errors.otp }}</p>

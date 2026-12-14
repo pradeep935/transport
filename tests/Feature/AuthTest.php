@@ -6,9 +6,13 @@ use App\Enums\OtpChannel;
 use App\Enums\SignupType;
 use App\Models\User;
 use App\Services\Otp\OtpSender;
+use App\Services\Otp\PhpMail;
+use App\Services\Otp\SettingsOtpSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -93,6 +97,43 @@ class AuthTest extends TestCase
         $this->post('/register/complete', ['password' => 'short', 'password_confirmation' => 'short'] + $good)->assertSessionHasErrors('password');
 
         $this->assertSame(0, User::count());
+    }
+
+    public function test_without_an_otp_provider_a_live_site_explains_instead_of_crashing(): void
+    {
+        Exceptions::fake();
+        $this->app['env'] = 'production';
+
+        $this->expectException(ValidationException::class);
+        app(SettingsOtpSender::class)->send(OtpChannel::Sms, '9876543210', '123456');
+    }
+
+    public function test_the_test_code_stands_in_for_the_mobile_otp_when_registering(): void
+    {
+        config(['otp.mobile_test_code' => '1234']);
+
+        $this->start()->assertSessionHasNoErrors();
+        $this->assertArrayNotHasKey('9876543210', $this->sent->codes);
+        $this->post('/register/verify', ['channel' => 'mobile', 'code' => '1234'])->assertSessionHasNoErrors();
+    }
+
+    public function test_the_test_code_never_opens_an_account_at_login(): void
+    {
+        config(['otp.mobile_test_code' => '123456']);
+        $user = User::factory()->create(['mobile' => '9876543210']);
+
+        $this->post('/login/otp', ['mobile' => $user->mobile]);
+
+        $this->assertNotSame('123456', $this->sent->codes[$user->mobile]);
+    }
+
+    public function test_email_otp_uses_php_mail_when_no_smtp_account_is_saved(): void
+    {
+        config(['otp.php_mail_from' => 'no-reply@example.com']);
+        $this->mock(PhpMail::class)->shouldReceive('send')->once()
+            ->withArgs(fn (string $to, string $subject, string $text, string $from) => $to === 'new@example.com' && str_contains($text, '123456') && $from === 'no-reply@example.com');
+
+        app(SettingsOtpSender::class)->send(OtpChannel::Email, 'new@example.com', '123456');
     }
 
     public function test_otp_expires(): void

@@ -46,7 +46,9 @@ class OtpService
         }
 
         $channel = self::channelFor($destination);
-        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $testCode = $channel === OtpChannel::Sms && in_array($purpose, [OtpPurpose::Register, OtpPurpose::TripStart], true)
+            ? config('otp.mobile_test_code') : null;
+        $code = $testCode ? (string) $testCode : str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         OtpCode::create([
             'user_id' => $userId, 'otp_channel_id' => $channel->value, 'destination' => $destination,
@@ -54,7 +56,9 @@ class OtpService
             'expires_at' => date('Y-m-d H:i:s', time() + config('otp.ttl_seconds')),
         ]);
 
-        $this->sender->send($channel, $destination, $code);
+        if (! $testCode) {
+            $this->sender->send($channel, $destination, $code);
+        }
     }
 
     /** A code works once, before it expires, within the allowed number of tries. */

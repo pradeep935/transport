@@ -71,7 +71,7 @@ class TripController extends Controller
     public function verifyOtp(Request $request, Trip $trip): RedirectResponse
     {
         Gate::authorize('operate', $trip);
-        $this->trips->verifyOtp($trip, $request->validate(['otp' => ['required', 'digits:6']])['otp']);
+        $this->trips->verifyOtp($trip, $request->validate(['otp' => ['required', 'digits_between:4,6']])['otp']);
 
         return back();
     }

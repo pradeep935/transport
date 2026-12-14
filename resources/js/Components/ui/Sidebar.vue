@@ -1,8 +1,10 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import Icon from './Icon.vue';
 import Logo from '../Logo.vue';
+
+defineProps({ initials: String, name: String, role: String, profileUrl: String, logoutUrl: String });
 
 const KEY = 'wt-sidebar-collapsed';
 // Every page draws its own layout, so the choice is kept in the browser.
@@ -47,6 +49,13 @@ onBeforeUnmount(() => {
             <nav class="db-menu" @click="open = false">
                 <slot />
             </nav>
+            <div class="db-signed">
+                <Link class="db-signed-who" :href="profileUrl" :title="name" @click="open = false">
+                    <span class="db-avatar" data-no-translate>{{ initials }}</span>
+                    <span class="db-signed-name"><strong data-no-translate>{{ name }}</strong><small>{{ role }}</small></span>
+                </Link>
+                <button type="button" class="db-signed-out" title="Logout" aria-label="Logout" @click="router.post(logoutUrl)"><Icon name="logout" /></button>
+            </div>
         </div>
     </aside>
 </template>

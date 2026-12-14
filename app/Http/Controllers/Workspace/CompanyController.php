@@ -129,7 +129,7 @@ class CompanyController extends Controller
             'joining_date' => ['nullable', 'date', 'before_or_equal:today'],
             'is_signatory' => ['required', 'boolean'],
             'role_id' => $this->roleRule(),
-            'mobile_otp' => ['required', 'digits:6'],
+            'mobile_otp' => ['required', 'digits_between:4,6'],
             'email_otp' => ['required', 'digits:6'],
         ]);
 

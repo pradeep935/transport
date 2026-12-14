@@ -29,7 +29,7 @@ const active = (href) => {
 <template>
     <Head :title="title" />
     <main class="dashboard db co-dash op-dash">
-        <Sidebar>
+        <Sidebar :initials="admin.name[0]" :name="admin.name" :role="admin.platformAdmin ? 'Wheeltrack Admin' : 'Wheeltrack Reviewer'" profile-url="/admin/profile" logout-url="/admin/logout">
             <template v-for="[section, items] in menu" :key="section">
                 <p class="db-group"><span>{{ section }}</span></p>
                 <Link v-for="[href, label, icon] in items" :key="href" :href="href" :title="label" :class="{ active: active(href) }">

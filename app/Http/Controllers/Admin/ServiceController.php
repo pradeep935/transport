@@ -84,7 +84,7 @@ class ServiceController extends Controller
         $this->allow($request);
         $admin = $request->user('admin');
 
-        if (! ServiceSetting::active('mail')) {
+        if (! ServiceMail::ready()) {
             return back()->withErrors(['mail' => 'Save the email settings and switch them on first.']);
         }
 

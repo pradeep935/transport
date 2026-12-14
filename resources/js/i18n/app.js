@@ -738,4 +738,6 @@ export default {
     "Needs your action": "आपको करना है",
     "Driver documents": "ड्राइवर के दस्तावेज़",
     "Truck": "ट्रक",
+    "OTP sending is not set up yet. Please contact Wheeltrack support.": "OTP भेजने की सेवा अभी चालू नहीं है। व्हीलट्रैक सहायता से संपर्क करें।",
+    "Enter OTP": "OTP दर्ज करें",
 };

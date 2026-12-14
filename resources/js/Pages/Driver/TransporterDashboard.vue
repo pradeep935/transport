@@ -53,7 +53,7 @@ function reply(id) {
 <template>
     <Head title="Driver dashboard" />
     <main class="dashboard db">
-        <Sidebar>
+        <Sidebar :initials="initials" :name="driver.name" role="Transporter Driver" profile-url="/account" logout-url="/logout">
             <a v-for="([label, icon, id], i) in nav" :key="id" :title="label" :class="{ active: i === 0 }" :href="`#${id}`"><Icon :name="icon" /><span>{{ label }}</span></a>
         </Sidebar>
         <section class="dash-main db-main">

@@ -79,7 +79,7 @@ class RegisterController extends Controller
 
     public function verify(Request $request): RedirectResponse
     {
-        $data = $request->validate(['channel' => ['required', 'in:mobile,email'], 'code' => ['required', 'digits:6']]);
+        $data = $request->validate(['channel' => ['required', 'in:mobile,email'], 'code' => ['required', 'digits_between:4,6']]);
         $state = $this->state($request) ?? abort(419);
         $channel = $data['channel'];
 
@@ -102,9 +102,10 @@ class RegisterController extends Controller
 
     public function restart(Request $request): RedirectResponse
     {
-        $request->session()->forget('register');
+        // Keep the kind of registration they had picked.
+        $type = $request->session()->pull('register')['signup_type_id'] ?? null;
 
-        return to_route('register');
+        return to_route('register', array_filter(['type' => $type]));
     }
 
     public function complete(Request $request): RedirectResponse

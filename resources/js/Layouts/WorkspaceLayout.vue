@@ -34,7 +34,7 @@ const initials = computed(() => ws.value.company.split(' ').map((w) => w[0]).joi
 <template>
     <Head :title="title" />
     <main class="dashboard db co-dash op-dash">
-        <Sidebar>
+        <Sidebar :initials="initials" :name="ws.company" :role="titles[ws.role][0]" profile-url="/app/account" logout-url="/logout">
             <template v-for="([screen, label, icon], index) in menu" :key="screen">
                 <p v-if="index === 0 || section(screen) !== section(menu[index - 1][0])" class="db-group"><span>{{ section(screen) }}</span></p>
                 <Link :href="href(screen)" :title="label" :class="{ active: active(screen) }"><Icon :name="icon" /><span>{{ label }}</span></Link>
