@@ -1,8 +1,10 @@
 <script setup>
 import LangSwitch from '../Components/LangSwitch.vue';
-import { computed, ref } from 'vue';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import Icon from '../Components/ui/Icon.vue';
+import Sidebar from '../Components/ui/Sidebar.vue';
+import AccountMenu from '../Components/ui/AccountMenu.vue';
 
 defineProps({ title: String });
 const page = usePage();
@@ -15,10 +17,11 @@ const phone = computed(() => contact.value.phone?.replace(/[^+0-9]/g, ''));
 const company = () => [['company/profile', 'Company Profile', 'factory', 'profile'], ['company/representatives', 'Representatives', 'driver', 'representatives'], ['company/assignments', 'Vehicle Assignment', 'handshake', 'assignments'], ['company/documents', 'Documents & Compliance', 'idCard', 'documents'], ['company/audit', 'Audit Log', 'shield', 'audit']];
 const menus = {
     transporter: [['home', 'Home', 'home'], ['loads', 'Loads', 'box', 'loads'], ['track', 'Track', 'pin', 'trips'], ['fleet', 'Fleet', 'truck', 'vehicles'], ['trips', 'Trips', 'route', 'trips'], ['messages', 'Messages', 'chat', 'messages'], ['analytics', 'Analytics', 'chart', 'overview'], ['payments', 'Payment & Invoice', 'rupee', 'payments'], ['community', 'Community', 'users'], ...company(), ['more', 'Settings & Invite', 'gear']],
-    driver: [['dashboard', 'Dashboard', 'grid'], ['loads', 'Loads', 'box'], ['track', 'Track', 'pin'], ['trips', 'Trips', 'route'], ['messages', 'Messages', 'chat'], ['payments', 'Payment & Invoice', 'rupee'], ['community', 'Community', 'users'], ['home', 'Alerts & Feed', 'bell'], ['more', 'Settings & Invite', 'gear']],
+    driver: [['dashboard', 'Dashboard', 'grid'], ['loads', 'Loads', 'box'], ['track', 'Track', 'pin'], ['trips', 'Trips', 'route'], ['messages', 'Messages', 'chat'], ['payments', 'Payment & Invoice', 'rupee'], ['community', 'Community', 'users'], ['home', 'Alerts & Feed', 'bell'], ['my-documents', 'My Documents', 'idCard'], ['more', 'Settings & Invite', 'gear']],
     manufacturer: [['home', 'Home', 'home'], ['create-load', 'Create Load', 'plus', 'loads'], ['loads', 'Loads', 'box', 'loads'], ['track', 'Track', 'pin', 'trips'], ['trips', 'Trips', 'route', 'trips'], ['messages', 'Messages', 'chat', 'messages'], ['analytics', 'Analytics', 'chart', 'overview'], ['payments', 'Payment & Invoice', 'rupee', 'payments'], ['community', 'Community', 'users'], ...company().filter(([screen]) => screen !== 'company/assignments'), ['more', 'Settings & Invite', 'gear']],
 };
 const menu = computed(() => menus[ws.value.role].filter(([, , , permission]) => !permission || ws.value.permissions.includes(permission)));
+const section = (screen) => (screen.startsWith('company/') ? 'Company' : screen === 'more' ? 'Account' : 'Menu');
 const href = (screen) => (screen.startsWith('/') ? screen : `/app/${screen}`);
 const active = (screen) => {
     const path = page.url.split('?')[0];
@@ -26,29 +29,25 @@ const active = (screen) => {
 };
 const titles = { transporter: ['Transporter', 'Transporter ID'], driver: ['Owner Driver', 'Driver ID'], manufacturer: ['Manufacturer / Supplier', 'Manufacturer ID'] };
 const initials = computed(() => ws.value.company.split(' ').map((w) => w[0]).join('').slice(0, 2));
-const search = ref('');
-const find = () => router.get('/app/track', { q: search.value });
 </script>
 
 <template>
     <Head :title="title" />
     <main class="dashboard db co-dash op-dash">
-        <aside class="dash-nav db-nav">
-            <Link class="wt-logo wt-logo-sm" href="/" aria-label="Wheeltrack home"><span class="wt-logo-row"><span class="wt-pin"></span><span class="wt-word"><span>Wheel</span><span class="brand-red">track</span></span></span><span class="wt-tagline">Smarter tracking. Safer roads.</span></Link>
-            <nav class="db-menu">
-                <Link v-for="[screen, label, icon] in menu" :key="screen" :href="href(screen)" :class="{ active: active(screen) }"><Icon :name="icon" /><span>{{ label }}</span></Link>
-            </nav>
-            <div class="db-user"><span class="db-avatar">{{ initials }}</span><span><strong>{{ ws.company }}</strong><small>{{ titles[ws.role][0] }}</small></span></div>
-            <button type="button" class="op-logout" @click="router.post('/logout')">Logout</button>
-        </aside>
+        <Sidebar>
+            <template v-for="([screen, label, icon], index) in menu" :key="screen">
+                <p v-if="index === 0 || section(screen) !== section(menu[index - 1][0])" class="db-group"><span>{{ section(screen) }}</span></p>
+                <Link :href="href(screen)" :title="label" :class="{ active: active(screen) }"><Icon :name="icon" /><span>{{ label }}</span></Link>
+            </template>
+        </Sidebar>
         <section class="dash-main db-main">
             <header class="db-top">
                 <div><p class="db-kicker">{{ titles[ws.role][1] }}: {{ ws.id }}</p><h1>{{ title }}</h1></div>
                 <div class="db-actions">
                     <LangSwitch />
-                    <form class="op-search" @submit.prevent="find"><input v-model="search" placeholder="Search load, vehicle, driver" aria-label="Search"></form>
                     <Link class="op-icon-btn" href="/app/more?tab=notifications" aria-label="Notifications"><Icon name="bell" /><i v-if="ws.alerts.length">{{ ws.alerts.length }}</i></Link>
                     <a v-if="phone" class="op-call" :href="`tel:${phone}`"><Icon name="phone" /><span>Call Us</span></a>
+                    <AccountMenu :initials="initials" :name="ws.company" :role="titles[ws.role][0]" profile-url="/app/account" logout-url="/logout" />
                 </div>
             </header>
             <div class="db-body">

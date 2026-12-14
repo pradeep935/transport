@@ -7,10 +7,11 @@ import DataTable from '../../Components/ui/DataTable.vue';
 import Badge from '../../Components/ui/Badge.vue';
 import Details from '../../Components/admin/Details.vue';
 import Documents from '../../Components/admin/Documents.vue';
+import KycChecks from '../../Components/admin/KycChecks.vue';
 
-const props = defineProps({ party: Object, blocks: Array, documents: Array, history: Array, decisions: Array, canRejectDocuments: Boolean });
-const form = useForm({ decision: '', remarks: '', documents: [] });
-const buttons = { approve: ['Approve', ''], info: ['Request More Information', 'ghost'], reject: ['Reject', 'ghost'], suspend: ['Suspend Account', 'ghost'], restore: ['Restore Account', ''] };
+const props = defineProps({ party: Object, blocks: Array, documents: Array, checks: Array, history: Array, decisions: Array });
+const form = useForm({ decision: '', remarks: '' });
+const buttons = { approve: ['Activate Account', ''], info: ['Request More Information', 'ghost'], reject: ['Reject', 'ghost'], suspend: ['Deactivate Account', 'ghost'], restore: ['Activate Again', ''] };
 const tone = computed(() => ({ Approved: 'green', Rejected: 'red', Suspended: 'red' })[props.party.status] ?? 'yellow');
 
 function decide(decision) {
@@ -22,12 +23,16 @@ function decide(decision) {
 
 <template>
     <AdminLayout :title="party.name">
-        <p><Link href="/admin">← Registrations</Link> · {{ party.code }} · {{ party.type }} <Badge :tone="tone">{{ party.status }}</Badge></p>
+        <p><Link href="/admin/accounts">← Registrations</Link> · {{ party.code }} · {{ party.type }} <Badge :tone="tone">{{ party.status }}</Badge></p>
 
         <Details v-for="block in blocks" :key="block.title" :block="block" />
 
+        <Card title="KYC checks">
+            <KycChecks :checks="checks" />
+        </Card>
+
         <Card title="Documents">
-            <Documents v-model="form.documents" :documents="documents" :selectable="canRejectDocuments" />
+            <Documents :documents="documents" />
         </Card>
 
         <Card v-if="decisions.length" title="Decision">
@@ -35,6 +40,8 @@ function decide(decision) {
                 <label for="remarks">Reviewer remarks</label>
                 <textarea id="remarks" v-model="form.remarks" rows="3" maxlength="1000" placeholder="Required for rejection, information requests and suspension. The applicant sees this."></textarea>
             </div>
+            <p v-if="form.errors.decision || form.errors.remarks" class="op-error" role="alert">{{ form.errors.decision || form.errors.remarks }}</p>
+            <p><small>Until the account is activated it cannot post loads, bid or run trips.</small></p>
             <div class="wt-actions">
                 <button v-for="key in decisions" :key="key" type="button" class="btn co-small" :class="buttons[key][1]" :disabled="form.processing" @click="decide(key)">{{ buttons[key][0] }}</button>
             </div>

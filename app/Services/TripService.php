@@ -57,7 +57,7 @@ class TripService
 
     public function freeDrivers(Workspace $ws)
     {
-        $query = Driver::whereNotIn('id', Trip::busyIds('driver_id'));
+        $query = Driver::whereNotIn('id', Trip::busyIds('driver_id'))->where('account_status_id', AccountStatus::Approved->value);
 
         if ($ws->party->organization) {
             $query->whereIn('id', DriverAssociation::approvedDriverIds($ws->party->organization->id));

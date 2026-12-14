@@ -25,7 +25,7 @@ class StaffController extends Controller
         return Inertia::render('Admin/Staff', [
             'staff' => Admin::orderBy('name')->get()->map(fn (Admin $a) => [
                 'id' => $a->id, 'name' => $a->name, 'email' => $a->email, 'role' => Master::name('roles', $a->role_id),
-                'twoFactor' => $a->usesTwoFactor(), 'active' => ! $a->disabled_at, 'self' => $a->id === $request->user('admin')->id,
+                'active' => ! $a->disabled_at, 'self' => $a->id === $request->user('admin')->id,
             ]),
             'roles' => array_map(fn ($code) => ['id' => Master::idByCode('roles', $code), 'name' => Master::name('roles', Master::idByCode('roles', $code))], self::ROLES),
         ]);
@@ -56,16 +56,6 @@ class StaffController extends Controller
         Audit::admin($request->user('admin'), $staff->disabled_at ? 'staff.disabled' : 'staff.enabled', 'admins', $staff->id);
 
         return back()->with('status', 'Saved.');
-    }
-
-    /** For a colleague who lost their phone. */
-    public function resetTwoFactor(Request $request, Admin $staff): RedirectResponse
-    {
-        $this->allow($request);
-        $staff->update(['two_factor_secret' => null, 'two_factor_confirmed_at' => null]);
-        Audit::admin($request->user('admin'), 'staff.two_factor_reset', 'admins', $staff->id);
-
-        return back()->with('status', 'Two-factor login removed for this person.');
     }
 
     private function allow(Request $request): void

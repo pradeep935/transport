@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\ForgotController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\MyDocumentController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +47,10 @@ Route::middleware('auth')->group(function () {
     Route::get('driver', [DriverController::class, 'show']);
     Route::post('driver/messages/{conversation}', [DriverController::class, 'message'])->middleware('throttle:60,1');
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
+    Route::get('account', [AccountController::class, 'show']);
+    Route::post('account/password', [AccountController::class, 'password'])->middleware('throttle:10,1');
+    Route::get('my-documents', [MyDocumentController::class, 'index']);
+    Route::post('my-documents/{document}', [MyDocumentController::class, 'store'])->middleware('throttle:20,1');
     Route::post('language', [DashboardController::class, 'language']);
 
     // Profile and KYC after sign-up.

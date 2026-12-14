@@ -31,7 +31,7 @@ const rows = computed(() => {
     const q = search.value.trim().toLowerCase();
     return matching.value.filter(({ v, l }) => !q || [l?.code, v.no, l?.trip.driverPhone, l?.trip.driver].join(' ').toLowerCase().includes(q));
 });
-// The top search also looks for loads that are not on the road, which the table does not list.
+// A search also looks for loads that are not on the road, which the table does not list.
 const elsewhere = computed(() => {
     const q = search.value.trim().toLowerCase();
     return q && !rows.value.length ? props.loads.filter((l) => [l.code, l.from, l.to, l.trip?.vehicleNo, l.trip?.driver, l.trip?.driverPhone].join(' ').toLowerCase().includes(q)).slice(0, 10) : [];

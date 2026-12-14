@@ -13,12 +13,7 @@ class Admin extends Authenticatable
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'two_factor_secret' => 'encrypted'];
-    }
-
-    public function usesTwoFactor(): bool
-    {
-        return (bool) $this->two_factor_confirmed_at;
+        return ['password' => 'hashed'];
     }
 
     public function roleCode(): string

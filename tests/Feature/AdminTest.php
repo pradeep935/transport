@@ -11,7 +11,6 @@ use App\Models\User;
 use App\Models\UserBlock;
 use App\Models\Vehicle;
 use App\Services\TripService;
-use App\Support\Totp;
 use App\Support\Workspace;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -83,8 +82,8 @@ class AdminTest extends TestCase
         [, $party] = $this->submitted();
         $admin = $this->admin();
 
-        $this->actingAs($admin, 'admin')->get('/admin')->assertOk()->assertInertia(fn ($page) => $page->component('Admin/Accounts')->where('list.data.0.name', 'New Works'));
-        $this->get('/admin?status=5&q=ABC')->assertOk()->assertInertia(fn ($page) => $page->has('list.data', 2));
+        $this->actingAs($admin, 'admin')->get('/admin/accounts')->assertOk()->assertInertia(fn ($page) => $page->component('Admin/Accounts')->where('list.data.0.name', 'New Works'));
+        $this->get('/admin/accounts?status=5&q=ABC')->assertOk()->assertInertia(fn ($page) => $page->has('list.data', 2));
         $this->get("/admin/accounts/{$party->id}")->assertOk()->assertInertia(fn ($page) => $page->component('Admin/Account')->where('decisions', ['approve', 'info', 'reject'])->has('history', 1));
 
         foreach (Party::pluck('id') as $id) {
@@ -197,27 +196,5 @@ class AdminTest extends TestCase
         $this->actingAs($this->admin(), 'admin')->post("/admin/staff/{$reviewer->id}/toggle");
         $this->actingAs($reviewer->fresh(), 'admin')->get('/admin')->assertRedirect('/admin/login');
         $this->post('/admin/login', ['email' => $reviewer->email, 'password' => 'demo12345'])->assertSessionHasErrors('email');
-    }
-
-    public function test_with_two_factor_on_the_password_alone_does_not_sign_in(): void
-    {
-        $admin = $this->admin('platform_reviewer');
-        $this->actingAs($admin, 'admin')->post('/admin/security/start');
-        $secret = $admin->fresh()->two_factor_secret;
-        $this->actingAs($admin->fresh(), 'admin')->post('/admin/security/confirm', ['code' => Totp::code($secret)])->assertSessionHasNoErrors();
-        $this->post('/admin/logout');
-
-        $login = ['email' => $admin->email, 'password' => 'demo12345'];
-        $this->post('/admin/login', $login)->assertSessionHasErrors('code');
-        $this->assertGuest('admin');
-        $this->post('/admin/login', $login + ['code' => Totp::code($secret) === '000000' ? '111111' : '000000'])->assertSessionHasErrors('code');
-        $this->post('/admin/login', $login + ['code' => Totp::code($secret)])->assertSessionHasNoErrors();
-        $this->assertAuthenticated('admin');
-    }
-
-    public function test_totp_matches_the_published_test_vector(): void
-    {
-        // RFC 6238: secret "12345678901234567890" at 59 seconds.
-        $this->assertSame('287082', Totp::code('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 59));
     }
 }

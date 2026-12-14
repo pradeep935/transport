@@ -24,4 +24,10 @@ class City extends Model
     {
         return static::where('is_active', true)->orderBy('name')->get(['id', 'name', 'state_id']);
     }
+
+    /** City names keyed by ID. */
+    public static function namesOf($ids)
+    {
+        return static::whereIn('id', $ids)->pluck('name', 'id');
+    }
 }

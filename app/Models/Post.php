@@ -91,4 +91,10 @@ class Post extends Model
         DB::table('post_reports')->where('post_id', $this->id)->whereNull('report_action_id')
             ->update(['reviewed_by_admin_id' => $adminId, 'report_action_id' => $actionId, 'updated_at' => date('Y-m-d H:i:s')]);
     }
+
+    /** Posts with a report nobody has looked at yet. */
+    public static function reportedCount(): int
+    {
+        return DB::table('post_reports')->whereNull('report_action_id')->distinct()->count('post_id');
+    }
 }

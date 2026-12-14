@@ -285,6 +285,7 @@ class PageController extends Controller
                 'preferred' => $d->preferredCities(),
                 'duty' => Master::name('duty_statuses', $d->duty_status_id), 'onLeave' => $d->duty_status_id === 5, 'inactive' => $d->duty_status_id === 4,
                 'licence' => $licence && $licence->verification_status_id === 4,
+                'activated' => $d->account_status_id === AccountStatus::Approved->value,
                 'trips' => $trips->count(),
                 'onTime' => $done->isEmpty() ? null : (int) round($done->filter(fn ($t) => date('Y-m-d', strtotime($t->delivered_at)) <= $t->cargo->expected_delivery_date)->count() * 100 / $done->count()),
                 'current' => $current ? "{$current->cargo->load_code}" : null,

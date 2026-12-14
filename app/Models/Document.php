@@ -35,7 +35,7 @@ class Document extends Model
     {
         return static::join('document_types as t', 't.id', '=', 'documents.document_type_id')
             ->where("documents.$column", $id)->whereNull('documents.trip_id')->orderBy('documents.id')
-            ->get(['documents.id', 't.name', 'documents.original_name', 'documents.number', 'documents.valid_upto', 'documents.verification_status_id', 'documents.version']);
+            ->get(['documents.id', 't.name', 'documents.original_name', 'documents.number', 'documents.valid_upto', 'documents.verification_status_id', 'documents.version', 'documents.rejection_reason']);
     }
 
     /** Mark the files a reviewer did not accept. */
@@ -64,6 +64,85 @@ class Document extends Model
             ->where('documents.party_id', $partyId)->whereNull('documents.trip_id')->whereNull('documents.user_id')
             ->orderByDesc('documents.id')->toBase()
             ->get(['documents.id', 'documents.document_type_id', 'documents.vehicle_id', 't.name', 't.applies_to', 'v.registration_number', 'documents.original_name', 'documents.version', 'documents.valid_upto', 'documents.verification_status_id', 'documents.deleted_at', 'documents.created_at', 'documents.rejection_reason']);
+    }
+
+    /** Current papers that were actually submitted; files of an unfinished sign-up are left out. */
+    private static function submitted()
+    {
+        return static::whereNull('documents.trip_id')->where(fn ($q) => $q->whereNotNull('documents.party_id')
+            ->orWhere('documents.verification_status_id', '!=', VerificationStatus::Pending->value));
+    }
+
+    private const WAITING = [VerificationStatus::Pending, VerificationStatus::UnderReview];
+
+    /** $state: "waiting", "verified", "rejected", "expired" or "all". */
+    public static function adminList(string $state, string $search)
+    {
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
+        return self::submitted()->join('document_types as t', 't.id', '=', 'documents.document_type_id')
+            ->leftJoin('parties as p', 'p.id', '=', 'documents.party_id')
+            ->leftJoin('drivers as d', fn ($j) => $j->on('d.user_id', '=', 'documents.user_id')->whereNull('d.deleted_at'))
+            ->leftJoin('vehicles as v', 'v.id', '=', 'documents.vehicle_id')
+            ->when($state === 'waiting', fn ($q) => $q->whereIn('documents.verification_status_id', array_column(self::WAITING, 'value')))
+            ->when($state === 'verified', fn ($q) => $q->where('documents.verification_status_id', VerificationStatus::Verified->value))
+            ->when($state === 'rejected', fn ($q) => $q->where('documents.verification_status_id', VerificationStatus::Rejected->value))
+            ->when($state === 'expired', fn ($q) => $q->where('documents.valid_upto', '<', date('Y-m-d')))
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('p.display_name', 'like', $like)->orWhere('d.first_name', 'like', $like)
+                ->orWhere('d.last_name', 'like', $like)->orWhere('v.registration_number', 'like', $like)->orWhere('t.name', 'like', $like)))
+            ->select(['documents.id', 't.name', 'documents.original_name', 'documents.number', 'documents.valid_upto', 'documents.verification_status_id',
+                'documents.version', 'documents.rejection_reason', 'documents.party_id', 'p.display_name', 'd.id as driver_id', 'd.first_name', 'd.last_name', 'v.registration_number'])
+            ->orderByDesc('documents.id')->paginate(25)->withQueryString();
+    }
+
+    public static function waitingCount(): int
+    {
+        return self::submitted()->whereIn('verification_status_id', array_column(self::WAITING, 'value'))->count();
+    }
+
+    public function judge(bool $verify, ?string $reason, int $adminId): void
+    {
+        $status = $verify ? VerificationStatus::Verified : VerificationStatus::Rejected;
+        $this->update(self::reviewed($status, $adminId) + ['rejection_reason' => $verify ? null : $reason]);
+    }
+
+    /** $column is "party_id", "vehicle_id" or "user_id". */
+    public static function hasRejected(string $column, int $id): bool
+    {
+        return static::where($column, $id)->whereNull('trip_id')->where('verification_status_id', VerificationStatus::Rejected->value)->exists();
+    }
+
+    /** A company driver's papers belong to the person, not to an account. */
+    public static function verifyAllOfUser(int $userId, int $adminId): void
+    {
+        static::where('user_id', $userId)->whereNull('trip_id')->update(self::reviewed(VerificationStatus::Verified, $adminId));
+    }
+
+    /** The current papers of a driver: an owner driver's account holds theirs and the truck's. */
+    public static function ofDriver(Driver $driver)
+    {
+        [$column, $id] = $driver->party_id ? ['documents.party_id', $driver->party_id] : ['documents.user_id', $driver->user_id];
+
+        return self::submitted()->join('document_types as t', 't.id', '=', 'documents.document_type_id')
+            ->leftJoin('vehicles as v', 'v.id', '=', 'documents.vehicle_id')
+            ->where($column, $id)->orderBy('documents.id')
+            ->get(['documents.*', 't.name', 't.has_expiry', 'v.registration_number']);
+    }
+
+    public function belongsToDriver(Driver $driver): bool
+    {
+        return $this->trip_id === null && ($driver->party_id ? $this->party_id === $driver->party_id : $this->user_id === $driver->user_id);
+    }
+
+    public function needsNewCopy(): bool
+    {
+        return $this->verification_status_id === VerificationStatus::Rejected->value
+            || ($this->valid_upto !== null && $this->valid_upto < date('Y-m-d'));
+    }
+
+    public function sendForReview(): void
+    {
+        $this->update(['verification_status_id' => VerificationStatus::UnderReview->value]);
     }
 
     /** The next version number for this kind of paper on this company or vehicle; older ones are retired. */

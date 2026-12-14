@@ -5,7 +5,12 @@ namespace App\Http\Middleware;
 use App\Enums\AccountStatus;
 use App\Enums\Language;
 use App\Enums\PartyType;
+use App\Models\Document;
+use App\Models\Driver;
+use App\Models\Party;
+use App\Models\Post;
 use App\Models\ServiceSetting;
+use App\Models\Vehicle;
 use App\Support\Alerts;
 use App\Support\Workspace;
 use Illuminate\Http\Request;
@@ -46,7 +51,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => ['user' => fn () => ($user = $request->user('web'))
                 ? $user->only('id', 'mobile', 'email') + ['language' => $user->language_id === Language::Hi->value ? 'hi' : 'en'] : null],
             'admin' => fn () => $request->is('admin', 'admin/*') && ($admin = $request->user('admin'))
-                ? ['name' => $admin->name, 'platformAdmin' => $admin->isPlatformAdmin()] : null,
+                ? ['name' => $admin->name, 'platformAdmin' => $admin->isPlatformAdmin(), 'pending' => $this->pendingWork()] : null,
             // Support number and links, as saved in the admin panel.
             'contact' => fn () => (object) ServiceSetting::active('contact'),
             'flash' => [
@@ -54,6 +59,18 @@ class HandleInertiaRequests extends Middleware
             ],
             // The signed-in party, for the workspace menu and header. Set only inside the workspace.
             'ws' => fn () => $request->attributes->has('workspace') ? $this->workspace() : null,
+        ];
+    }
+
+    /** Counts shown beside the admin menu, keyed by the screen that clears them. */
+    private function pendingWork(): array
+    {
+        return [
+            '/admin/accounts' => Party::countsByStatus()[AccountStatus::PendingReview->value] ?? 0,
+            '/admin/drivers' => Driver::waitingCount(),
+            '/admin/documents' => Document::waitingCount(),
+            '/admin/trucks' => Vehicle::pendingApproval()->count(),
+            '/admin/reports' => Post::reportedCount(),
         ];
     }
 

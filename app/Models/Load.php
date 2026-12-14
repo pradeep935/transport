@@ -151,4 +151,56 @@ class Load extends Model
     {
         DB::table('load_dismissals')->insertOrIgnore(['load_id' => $this->id, 'party_id' => $partyId, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
     }
+
+    public static function countsByStatus()
+    {
+        return static::selectRaw('load_status_id, count(*) as total')->groupBy('load_status_id')->pluck('total', 'load_status_id');
+    }
+
+    /** Loads posted in each month ("2026-12" => 4). */
+    public static function postedPerMonth(string $since)
+    {
+        return static::where('created_at', '>=', $since)->selectRaw('substr(created_at, 1, 7) as month, count(*) as total')->groupBy('month')->pluck('total', 'month');
+    }
+
+    public static function latestPosted(int $count)
+    {
+        return static::with('poster')->latest('id')->limit($count)->get();
+    }
+
+    /** Every load on the platform, narrowed by the admin's filters. */
+    public static function adminList(int $statusId, string $search, ?string $month, bool $pendingBids)
+    {
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
+        return static::with('poster')->withCount('bids')->latest('id')
+            ->when($statusId, fn ($q) => $q->where('load_status_id', $statusId))
+            ->when($month, fn ($q) => $q->where('created_at', '>=', "$month-01 00:00:00")->where('created_at', '<', date('Y-m-01 00:00:00', strtotime("$month-01 +1 month"))))
+            ->when($pendingBids, fn ($q) => $q->whereHas('bids', fn ($b) => $b->where('bid_status_id', BidStatus::Pending->value)))
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('load_code', 'like', $like)->orWhereHas('poster', fn ($p) => $p->where('display_name', 'like', $like))))
+            ->paginate(25)->withQueryString();
+    }
+
+    /** Staff withdraws a load nobody has been given yet; waiting bids are closed with it. */
+    public function cancelByStaff(): bool
+    {
+        return DB::transaction(function () {
+            $status = static::whereKey($this->id)->lockForUpdate()->value('load_status_id');
+
+            if (! in_array($status, [LoadStatus::Draft->value, LoadStatus::Open->value], true)) {
+                return false;
+            }
+
+            $this->bids()->where('bid_status_id', BidStatus::Pending->value)->update(['bid_status_id' => BidStatus::Rejected->value]);
+
+            return $this->update(['load_status_id' => LoadStatus::Cancelled->value]);
+        });
+    }
+
+    /** The pickup and drop pairs posted most often. */
+    public static function topRoutes(int $count)
+    {
+        return static::selectRaw('pickup_city_id, drop_city_id, count(*) as total')->groupBy('pickup_city_id', 'drop_city_id')
+            ->orderByDesc('total')->orderBy('pickup_city_id')->limit($count)->get();
+    }
 }

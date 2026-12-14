@@ -6,17 +6,23 @@ import Card from '../../Components/ui/Card.vue';
 import Specs from '../../Components/ui/Specs.vue';
 import Badge from '../../Components/ui/Badge.vue';
 import Icon from '../../Components/ui/Icon.vue';
-import Logo from '../../Components/Logo.vue';
+import Sidebar from '../../Components/ui/Sidebar.vue';
+import AccountMenu from '../../Components/ui/AccountMenu.vue';
 import CallLink from '../../Components/public/CallLink.vue';
 import DocumentList from '../../Components/driver/DocumentList.vue';
 import Plate from '../../Components/driver/Plate.vue';
 
-const props = defineProps({ driver: Object, association: Object, vehicle: Object, documents: Array, licenceVerified: Boolean, trip: Object, threads: Array });
+const props = defineProps({ driver: Object, association: Object, vehicle: Object, documents: Array, licenceVerified: Boolean, trip: Object, threads: Array, activation: Object, toSendAgain: Number });
 const nav = [['Dashboard', 'grid', 'overview'], ['My Profile', 'driver', 'profile'], ['My Vehicle', 'truck', 'vehicle'], ['Documents', 'idCard', 'documents'], ['Status', 'shield', 'status'], ['Messages', 'chat', 'messages']];
 const approved = computed(() => Boolean(props.association?.approved));
 const initials = computed(() => props.driver.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase());
 
 const next = computed(() => {
+    if (!props.activation.active) {
+        return props.activation.status === 'Pending review'
+            ? ['Waiting for Wheeltrack activation', 'Wheeltrack is checking your documents. You can be put on a trip after activation.', '']
+            : ['Your account is not active', 'Contact Wheeltrack support. You cannot be put on a trip.', ''];
+    }
     if (!approved.value) {
         return props.association?.status === 'Pending'
             ? ['Waiting for transporter approval', 'You can start once your transporter approves your request.', '']
@@ -34,6 +40,7 @@ const checklist = computed(() => [
     ['Driving licence verified', props.licenceVerified],
     ['Terms accepted', true],
     ['Transporter approval', approved.value],
+    ['Wheeltrack activation', props.activation.active],
     ['Vehicle assigned by transporter', Boolean(props.vehicle)],
 ]);
 
@@ -46,20 +53,18 @@ function reply(id) {
 <template>
     <Head title="Driver dashboard" />
     <main class="dashboard db">
-        <aside class="dash-nav db-nav">
-            <Link href="/" aria-label="Wheeltrack home"><Logo size="sm" /></Link>
-            <nav class="db-menu"><a v-for="([label, icon, id], i) in nav" :key="id" :class="{ active: i === 0 }" :href="`#${id}`"><Icon :name="icon" /><span>{{ label }}</span></a></nav>
-            <div class="db-user"><span class="db-avatar" data-no-translate>{{ initials }}</span><span><strong data-no-translate>{{ driver.name }}</strong><small>Transporter Driver</small></span></div>
-            <button type="button" class="op-logout" @click="router.post('/logout')">Logout</button>
-        </aside>
+        <Sidebar>
+            <a v-for="([label, icon, id], i) in nav" :key="id" :title="label" :class="{ active: i === 0 }" :href="`#${id}`"><Icon :name="icon" /><span>{{ label }}</span></a>
+        </Sidebar>
         <section class="dash-main db-main">
             <header class="db-top">
                 <div><p class="db-kicker">Transporter driver dashboard</p><h1><span>Welcome,</span> <span data-no-translate>{{ driver.name }}</span></h1></div>
-                <div class="db-actions"><LangSwitch /><CallLink /></div>
+                <div class="db-actions"><LangSwitch /><CallLink /><AccountMenu :initials="initials" :name="driver.name" role="Transporter Driver" profile-url="/account" logout-url="/logout" /></div>
             </header>
             <div id="overview" class="db-body">
                 <p v-if="usePage().props.flash.status" class="wt-status" role="status">{{ usePage().props.flash.status }}</p>
                 <div class="db-next" :class="next[2]"><span class="db-next-icon"><Icon :name="next[2] ? 'check' : 'shield'" /></span><span><strong>{{ next[0] }}</strong><small>{{ next[1] }}</small></span></div>
+                <p v-if="toSendAgain" class="notice warning">Some documents were rejected or have expired. <Link class="wt-link" href="/my-documents">Send them again</Link></p>
                 <p v-if="!approved && association?.status !== 'Pending'"><Link class="btn co-small" href="/onboarding">Choose a transporter</Link></p>
 
                 <div class="db-grid">
@@ -68,7 +73,7 @@ function reply(id) {
                         <Specs :rows="[['Load', trip.code], ['From', trip.from], ['To', trip.to], ['Pickup date', trip.pickup], ['Deliver by', trip.due]]" />
                     </Card>
                     <Card id="profile" title="My Profile">
-                        <template #head><Badge :tone="approved ? 'green' : 'yellow'">{{ approved ? 'Approved' : 'Pending' }}</Badge></template>
+                        <template #head><Badge :tone="activation.active ? 'green' : 'yellow'">{{ activation.status }}</Badge></template>
                         <Specs :rows="[['Driver ID', driver.id], ['Mobile Number', driver.mobile], ['Email Address', driver.email], ['Date of Birth', driver.dob], ['Gender', driver.gender], ['Preferred Language', driver.language], ['Emergency Contact', driver.emergency ?? '—'], ['Current Address', driver.address]]" />
                     </Card>
                     <Card title="My Transporter">
@@ -83,7 +88,10 @@ function reply(id) {
                         </template>
                         <div v-else class="db-empty"><span class="db-empty-icon"><Icon name="truck" /></span><strong>No vehicle assigned yet</strong><span>Your transporter will assign a vehicle to you. It will appear here automatically.</span></div>
                     </Card>
-                    <Card id="documents" title="Documents"><DocumentList :documents="documents" /></Card>
+                    <Card id="documents" title="Documents">
+                        <template #head><Link class="btn co-small ghost" href="/my-documents">Manage documents</Link></template>
+                        <DocumentList :documents="documents" />
+                    </Card>
                     <Card id="status" title="Account Status">
                         <ol class="id-flow">
                             <li v-for="([label, ok], i) in checklist" :key="label" class="id-stage" :class="ok ? 'is-done' : 'is-pending'">

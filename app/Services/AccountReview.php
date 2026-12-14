@@ -40,6 +40,12 @@ final class AccountReview
                 throw ValidationException::withMessages(['decision' => 'This account has already been decided. Reload the page.']);
             }
 
+            if ($from === AccountStatus::PendingReview && $status === AccountStatus::Approved) {
+                self::nothingRefused(Document::hasRejected('party_id', $party->id)
+                    || Verification::hasFailed('party_id', $party->id)
+                    || ($party->driver && Verification::hasFailed('user_id', $party->driver->user_id)));
+            }
+
             // Suspending and restoring change only who may act; papers are judged during review.
             $review = $from === AccountStatus::PendingReview;
             $approved = $status === AccountStatus::Approved;
@@ -84,8 +90,53 @@ final class AccountReview
                 throw ValidationException::withMessages(['decision' => 'This vehicle has already been decided. Reload the page.']);
             }
 
+            if ($approve) {
+                self::nothingRefused(Document::hasRejected('vehicle_id', $vehicle->id));
+            }
+
             $vehicle->update(['account_status_id' => ($approve ? AccountStatus::Approved : AccountStatus::Rejected)->value]);
             Document::judgeVehiclePapers($vehicle->id, $approve, $remarks, $adminId);
         });
+    }
+
+    /** Which decisions are possible for a driver employed by a transporter. */
+    public static function allowedForDriver(AccountStatus $from): array
+    {
+        return match ($from) {
+            AccountStatus::PendingReview => [AccountStatus::Approved, AccountStatus::Rejected],
+            AccountStatus::Approved => [AccountStatus::Suspended],
+            AccountStatus::Suspended, AccountStatus::Rejected => [AccountStatus::Approved],
+            default => [],
+        };
+    }
+
+    /** A company driver has no account of their own; Wheeltrack activates the person. */
+    public static function decideDriver(Driver $driver, AccountStatus $status, int $adminId): void
+    {
+        DB::transaction(function () use ($driver, $status, $adminId) {
+            $driver = Driver::lockForUpdate()->findOrFail($driver->id);
+            $from = AccountStatus::from($driver->account_status_id);
+
+            if (! in_array($status, self::allowedForDriver($from), true)) {
+                throw ValidationException::withMessages(['decision' => 'This driver has already been decided. Reload the page.']);
+            }
+
+            if ($status === AccountStatus::Approved && $from !== AccountStatus::Suspended) {
+                self::nothingRefused(Document::hasRejected('user_id', $driver->user_id) || Verification::hasFailed('user_id', $driver->user_id));
+                Document::verifyAllOfUser($driver->user_id, $adminId);
+                Verification::markVerified('user_id', $driver->user_id);
+                DriverLicence::markVerified($driver->id);
+            }
+
+            $driver->update(['account_status_id' => $status->value]);
+        });
+    }
+
+    /** Activating must not quietly pass something a reviewer has already refused. */
+    private static function nothingRefused(bool $refused): void
+    {
+        if ($refused) {
+            throw ValidationException::withMessages(['decision' => 'A document or KYC check is rejected. Verify it first, or ask the applicant to send it again.']);
+        }
     }
 }

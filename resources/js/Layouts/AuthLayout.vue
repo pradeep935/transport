@@ -4,6 +4,10 @@ import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import Logo from '../Components/Logo.vue';
 
+defineProps({
+    headline: { type: Array, default: () => ['Every truck. Every trip.', 'One place.'] },
+    text: { type: String, default: 'Manage your vehicles, documents and trips from one place.' },
+});
 const status = computed(() => usePage().props.flash.status);
 </script>
 
@@ -14,8 +18,8 @@ const status = computed(() => usePage().props.flash.status);
             <Link class="login-back" href="/">← <span>Back</span></Link>
             <div class="login-visual-copy">
                 <p class="login-kicker">Wheeltrack</p>
-                <h2>Every truck. Every trip.<br>One place.</h2>
-                <p>Manage your vehicles, documents and trips from one place.</p>
+                <h2>{{ headline[0] }}<br>{{ headline[1] }}</h2>
+                <p>{{ text }}</p>
             </div>
         </aside>
         <section class="login-side">

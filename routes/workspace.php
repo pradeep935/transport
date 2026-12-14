@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\MyDocumentController;
 use App\Http\Controllers\Workspace\CommunityController;
 use App\Http\Controllers\Workspace\CompanyController;
 use App\Http\Controllers\Workspace\FleetController;
@@ -12,7 +14,9 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'workspace'])->prefix('app')->group(function () {
     Route::get('home', [PageController::class, 'home']);
     Route::get('community', [CommunityController::class, 'index']);
+    Route::get('account', [AccountController::class, 'show']);
     Route::get('more', [PageController::class, 'more']);
+    Route::get('my-documents', [MyDocumentController::class, 'index']);
 
     Route::get('loads', [PageController::class, 'loads'])->middleware('workspace:loads');
     Route::get('loads/{load}', [PageController::class, 'load'])->middleware('workspace:loads');

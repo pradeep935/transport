@@ -68,4 +68,13 @@ class DriverAssociation extends Model
     {
         return static::where('organization_id', $organizationId)->where('association_status_id', AssociationStatus::Approved->value)->select('driver_id');
     }
+
+    /** The transporter each of these drivers is approved for, keyed by driver ID. */
+    public static function companiesOf($driverIds)
+    {
+        return static::join('organizations as o', 'o.id', '=', 'driver_associations.organization_id')
+            ->join('parties as p', 'p.id', '=', 'o.party_id')
+            ->where('association_status_id', AssociationStatus::Approved->value)->whereIn('driver_id', $driverIds)
+            ->get(['driver_id', 'p.id as party_id', 'p.display_name'])->keyBy('driver_id');
+    }
 }

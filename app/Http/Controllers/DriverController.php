@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountStatus;
 use App\Enums\AssociationStatus;
 use App\Models\Conversation;
+use App\Models\Document;
 use App\Models\Driver;
 use App\Models\DriverAssociation;
 use App\Models\DriverLicence;
@@ -39,6 +41,11 @@ class DriverController extends Controller
 
         return Inertia::render('Driver/TransporterDashboard', [
             'driver' => DriverData::profile($driver),
+            'activation' => [
+                'status' => Master::name('account_statuses', $driver->account_status_id),
+                'active' => $driver->account_status_id === AccountStatus::Approved->value,
+            ],
+            'toSendAgain' => Document::ofDriver($driver)->filter->needsNewCopy()->count(),
             'association' => $association ? [
                 'status' => Master::name('association_statuses', $association->association_status_id), 'approved' => $approved,
                 'requestedOn' => $day($association->requested_at), 'decidedOn' => $approved ? $day($association->decided_at) : null,

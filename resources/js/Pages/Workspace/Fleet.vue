@@ -45,7 +45,7 @@ function state(document) {
                 <Chips v-model="driverFilter" :items="['Active Drivers', 'Inactive Drivers', 'All Drivers', 'On Leave']" />
                 <DataTable v-slot="{ row }" :headers="['Name', 'Contact', 'Employee ID', 'Preferred location', 'Status', 'Check status']" :rows="drivers" empty="No drivers yet.">
                     <td>{{ row.name }}</td><td>{{ row.phone }}</td><td>{{ row.code }}</td><td>{{ row.preferred || '—' }}</td>
-                    <td><Badge :tone="row.inactive || row.onLeave ? 'yellow' : 'green'">{{ row.duty }}</Badge></td>
+                    <td><Badge :tone="row.inactive || row.onLeave ? 'yellow' : 'green'">{{ row.duty }}</Badge> <Badge v-if="!row.activated" tone="yellow">Not activated by Wheeltrack</Badge></td>
                     <td><button type="button" class="btn co-small ghost" @click="open = row">Check status</button></td>
                 </DataTable>
             </Card>

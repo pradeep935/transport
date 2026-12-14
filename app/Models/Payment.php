@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
@@ -14,5 +15,10 @@ class Payment extends Model
     public static function receivedBy(int $partyId, string $since): float
     {
         return (float) static::where('payee_party_id', $partyId)->where('paid_at', '>=', $since)->sum('amount');
+    }
+
+    public static function receivedTotal(): float
+    {
+        return (float) static::where('payment_status_id', PaymentStatus::Success->value)->sum('amount');
     }
 }

@@ -6,23 +6,20 @@ use App\Enums\AccountStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ApprovalRequest;
 use App\Models\AuditLog;
-use App\Models\City;
 use App\Models\Document;
-use App\Models\DriverLicence;
 use App\Models\Master;
 use App\Models\OrganizationMember;
 use App\Models\Party;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Models\Verification;
 use App\Services\AccountReview;
+use App\Support\AdminKyc;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReviewController extends Controller
 {
@@ -32,7 +29,7 @@ class ReviewController extends Controller
     {
         $status = (int) $request->query('status', AccountStatus::PendingReview->value);
         $search = trim((string) $request->query('q'));
-        $list = Party::reviewList($status, $search, $status === AccountStatus::PendingReview->value);
+        $list = Party::reviewList($status, $search, $status === AccountStatus::PendingReview->value, $request->boolean('new') ? date('Y-m-01 00:00:00') : null);
 
         $list->through(fn ($p) => [
             'id' => $p->id, 'code' => $p->public_code, 'name' => $p->display_name,
@@ -45,7 +42,8 @@ class ReviewController extends Controller
             'status' => $status,
             'search' => $search,
             'tabs' => collect(AccountStatus::cases())->reject(fn ($s) => $s === AccountStatus::Draft)
-                ->map(fn ($s) => [$s->value, Master::name('account_statuses', $s->value), $counts[$s->value] ?? 0])->values(),
+                ->map(fn ($s) => [$s->value, Master::name('account_statuses', $s->value), $counts[$s->value] ?? 0])->values()
+                ->prepend([0, 'All', $counts->except(AccountStatus::Draft->value)->sum()]),
             'vehicleCount' => Vehicle::pendingApproval()->count(),
         ]);
     }
@@ -70,14 +68,14 @@ class ReviewController extends Controller
                 $this->loginBlock($userIds),
                 $organization ? $this->companyBlock($organization) : null,
                 $organization ? $this->memberBlock($organization->id) : null,
-                $driver ? $this->driverBlock($driver) : null,
+                $driver ? AdminKyc::driverBlock($driver) : null,
                 ...Vehicle::where('owner_party_id', $party->id)->get()->map(fn (Vehicle $v) => $this->vehicleBlock($v))->all(),
             ])),
-            'documents' => $this->documents(Document::forReview('party_id', $party->id)),
+            'documents' => AdminKyc::documents(Document::forReview('party_id', $party->id)),
+            'checks' => AdminKyc::checks(Verification::forReview($party->id, $userIds)),
             'history' => ApprovalRequest::historyOf($party->id)
                 ->map(fn ($h) => ['id' => $h->id, 'status' => Master::name('account_statuses', $h->to_status_id), 'remarks' => $h->remarks, 'by' => $h->name, 'at' => $this->day($h->created_at, true), 'version' => $h->version]),
             'decisions' => $decisions,
-            'canRejectDocuments' => $status === AccountStatus::PendingReview,
         ]);
     }
 
@@ -108,7 +106,7 @@ class ReviewController extends Controller
 
                 return $this->vehicleBlock($v) + [
                     'id' => $v->id, 'owner' => $party->display_name, 'partyId' => $party->id,
-                    'documents' => $this->documents(Document::forReview('vehicle_id', $v->id)),
+                    'documents' => AdminKyc::documents(Document::forReview('vehicle_id', $v->id)),
                 ];
             }),
         ]);
@@ -127,14 +125,6 @@ class ReviewController extends Controller
         Audit::admin($admin, $data['approve'] ? 'vehicle.approve' : 'vehicle.reject', 'vehicles', $vehicle->id, $vehicle->owner_party_id, array_filter(['remarks' => $data['remarks'] ?? null]));
 
         return back()->with('status', "{$vehicle->registration_number} saved.");
-    }
-
-    public function document(Request $request, Document $document): StreamedResponse
-    {
-        Audit::admin($request->user('admin'), 'document.viewed', 'documents', $document->id, $document->party_id);
-
-        // Only JPG, PNG and PDF are accepted on upload; the browser must not guess anything else.
-        return Storage::disk('local')->response($document->storage_key, $document->original_name, ['X-Content-Type-Options' => 'nosniff']);
     }
 
     public function audit(): Response
@@ -190,23 +180,6 @@ class ReviewController extends Controller
         ]) : null;
     }
 
-    private function driverBlock($d): array
-    {
-        $licence = DriverLicence::forDriver($d->id);
-        $city = City::find($d->current_city_id);
-
-        return $this->block('Driver', [
-            ['Name', trim("{$d->first_name} {$d->middle_name} {$d->last_name}")], ['Driver ID', $d->public_code],
-            ['Date of birth', $this->day($d->dob)], ['Gender', Master::name('genders', $d->gender_id)], ['Guardian', $d->guardian_name],
-            ['Address', "{$d->current_address}, {$city->name} {$d->pincode}"],
-            ['Emergency contact', trim("{$d->emergency_name} {$d->emergency_mobile}")],
-            ['Licence number', $licence ? rescue(fn () => Crypt::decryptString($licence->number), null, false) : null],
-            ['Issuing state', $licence ? Master::name('states', $licence->state_id) : null],
-            ['Licence issued', $this->day($licence?->issue_date)],
-            ['Transport valid until', $this->day($licence?->valid_transport)], ['Non-transport valid until', $this->day($licence?->valid_non_transport)],
-        ]);
-    }
-
     private function vehicleBlock(Vehicle $v): array
     {
         return $this->block("Vehicle {$v->registration_number}", [
@@ -216,14 +189,5 @@ class ReviewController extends Controller
             ['Can carry', $v->cargoNames()],
             ['Approval', Master::name('account_statuses', $v->account_status_id)],
         ]);
-    }
-
-    private function documents($documents): array
-    {
-        return $documents->map(fn ($d) => [
-            'id' => $d->id, 'type' => $d->name, 'file' => $d->original_name, 'number' => $d->number, 'version' => $d->version,
-            'validUpto' => $this->day($d->valid_upto), 'expired' => $d->valid_upto && $d->valid_upto < date('Y-m-d'),
-            'status' => Master::name('verification_statuses', $d->verification_status_id),
-        ])->all();
     }
 }

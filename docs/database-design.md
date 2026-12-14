@@ -276,7 +276,7 @@ Laravel's built-in tables (`personal_access_tokens`, `jobs`, `failed_jobs`, `cac
 | Table | Columns | Why |
 |---|---|---|
 | `organization_members` | `name`, `deactivated_at` | Representative's name; turning a representative's access off without deleting history |
-| `admins` | `disabled_at`, `two_factor_secret` (encrypted), `two_factor_confirmed_at` | Staff management and two-factor login |
+| `admins` | `disabled_at`, `two_factor_secret` (encrypted), `two_factor_confirmed_at` | Staff management (the two-factor columns are no longer used) |
 
 When a member has rows in `member_permissions`, those replace the role's permissions; without rows the role applies.
 

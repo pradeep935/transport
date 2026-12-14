@@ -72,7 +72,7 @@ class ShowcaseSeederTest extends TestCase
     {
         $this->actingAs(Admin::where('email', DemoSeeder::ADMIN)->firstOrFail(), 'admin');
 
-        $this->get('/admin')->assertInertia(fn (Page $page) => $page->has('list.data', 2));
+        $this->get('/admin/accounts')->assertInertia(fn (Page $page) => $page->has('list.data', 2));
         $this->get('/admin/reports')->assertInertia(fn (Page $page) => $page->has('posts', 1));
     }
 }

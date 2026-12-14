@@ -84,7 +84,7 @@ Uploads are limited to 5 MB per file, so PHP needs `upload_max_filesize` of at l
 
 - Owner drivers have a Dashboard in the workspace menu; transporter drivers sign in to `/driver`.
 - Companies manage their profile, representatives, vehicle assignment, documents and audit log under `/app/company/...`.
-- Staff: reported posts at `/admin/reports`, staff logins at `/admin/staff`, two-factor login at `/admin/security`.
+- Staff: reported posts at `/admin/reports`, staff logins at `/admin/staff`.
 - A new admin: `php artisan admin:create you@example.com --name="Your Name"`.
 
 ## Good to know

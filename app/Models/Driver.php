@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AccountStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
@@ -46,5 +47,22 @@ class Driver extends Model
     public function preferredCities(): string
     {
         return DB::table('driver_preferred_cities as p')->join('cities as c', 'c.id', '=', 'p.city_id')->where('p.driver_id', $this->id)->pluck('c.name')->implode(', ');
+    }
+
+    /** Company drivers Wheeltrack has not activated yet; owner drivers wait with their account. */
+    public static function waitingCount(): int
+    {
+        return static::whereNull('party_id')->where('account_status_id', AccountStatus::PendingReview->value)->count();
+    }
+
+    /** Every driver with the transporter they are linked to, if any. */
+    public static function adminList(string $search)
+    {
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
+        return static::with('user')->latest('id')
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)
+                ->orWhere('public_code', 'like', $like)->orWhereHas('user', fn ($u) => $u->where('mobile', 'like', $like))))
+            ->paginate(25)->withQueryString();
     }
 }

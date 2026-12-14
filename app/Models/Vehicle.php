@@ -53,4 +53,33 @@ class Vehicle extends Model
         return static::where('account_status_id', AccountStatus::PendingReview->value)
             ->whereIn('owner_party_id', Party::where('account_status_id', AccountStatus::Approved->value)->select('id'));
     }
+
+    public static function countsByWorkStatus()
+    {
+        return static::selectRaw('vehicle_status_id, count(*) as total')->groupBy('vehicle_status_id')->pluck('total', 'vehicle_status_id');
+    }
+
+    public function owner()
+    {
+        return $this->belongsTo(Party::class, 'owner_party_id');
+    }
+
+    /** Every truck on the platform, narrowed by the admin's filters. */
+    public static function adminList(int $workStatusId, int $approvalId, string $search)
+    {
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
+        return static::with('owner')->latest('id')
+            ->when($workStatusId, fn ($q) => $q->where('vehicle_status_id', $workStatusId))
+            ->when($approvalId, fn ($q) => $q->where('account_status_id', $approvalId))
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('registration_number', 'like', $like)->orWhereHas('owner', fn ($o) => $o->where('display_name', 'like', $like))))
+            ->paginate(25)->withQueryString();
+    }
+
+    /** Put a rejected vehicle back in the review queue. */
+    public static function reopen(int $vehicleId): void
+    {
+        static::whereKey($vehicleId)->where('account_status_id', AccountStatus::Rejected->value)
+            ->update(['account_status_id' => AccountStatus::PendingReview->value]);
+    }
 }
