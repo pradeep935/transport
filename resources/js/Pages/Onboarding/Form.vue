@@ -14,19 +14,18 @@ const form = useForm({
     ...Object.fromEntries(fields.filter((f) => f.type === 'file').map((f) => [f.name, null])),
 });
 
-const fetching = ref(false);
+const fetching = ref('');
 
-// Fetching fills these from the saved answers. Everything stays editable.
-const fetched = ['aadhaar_number', 'first_name', 'middle_name', 'last_name', 'dob', 'gender_id', 'guardian_name', 'current_address', 'state_id', 'city_id', 'pincode'];
-function fetchAadhaar() {
-    fetching.value = true;
-    form.clearErrors('aadhaar_number');
-    router.post('/onboarding/aadhaar/fetch', { aadhaar_number: form.aadhaar_number }, {
+// A lookup field fills the fields it names from the saved answers. Everything stays editable.
+function fetchLookup(field) {
+    fetching.value = field.name;
+    form.clearErrors(field.name);
+    router.post(field.lookup_url, { [field.name]: form[field.name] }, {
         preserveState: true,
         preserveScroll: true,
-        onError: (errors) => form.setError('aadhaar_number', errors.aadhaar_number),
-        onSuccess: () => nextTick(() => fetched.filter((name) => name in props.values).forEach((name) => (form[name] = props.values[name]))),
-        onFinish: () => (fetching.value = false),
+        onError: (errors) => form.setError(field.name, errors[field.name]),
+        onSuccess: () => nextTick(() => [field.name, ...field.fills].filter((name) => name in props.values).forEach((name) => (form[name] = props.values[name]))),
+        onFinish: () => (fetching.value = ''),
     });
 }
 
@@ -55,7 +54,7 @@ const save = () => form.post(`/onboarding/${props.step}`, {
                 <div class="pd-grid" :class="section.columns > 1 ? `cols-${section.columns}` : ''">
                     <template v-for="field in section.fields" :key="field.name">
                         <template v-if="visible(field)">
-                            <PdField :field="field" :model-value="form[field.name]" :saved="files[field.name]" :error="form.errors[field.name]" :states="states" :cities="cities" :values="form" :busy="fetching" @update:model-value="change(field, $event)" @fetch="fetchAadhaar" />
+                            <PdField :field="field" :model-value="form[field.name]" :saved="files[field.name]" :error="form.errors[field.name]" :states="states" :cities="cities" :values="form" :busy="fetching === field.name" @update:model-value="change(field, $event)" @fetch="fetchLookup(field)" />
                             <PdField v-if="field.expiry && (form[field.name] || files[field.name])" v-model="form[`${field.name}_expiry`]" :field="{ name: `${field.name}_expiry`, label: `${field.label}: valid until`, type: 'date', required: true }" :error="form.errors[`${field.name}_expiry`]" />
                         </template>
                     </template>

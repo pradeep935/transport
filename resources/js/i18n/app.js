@@ -753,5 +753,6 @@ export default {
     "Fetching…": "लाया जा रहा है…",
     "Aadhaar": "आधार",
     "Enter your Aadhaar number and tap Fetch details to fill the form. Or fill everything in by hand below.": "अपना आधार नंबर लिखें और फ़ॉर्म भरने के लिए विवरण लाएँ दबाएँ। या नीचे सब कुछ हाथ से भरें।",
-    "Fetched from your Aadhaar. You can still correct anything below.": "आपके आधार से लाया गया। आप नीचे कुछ भी सुधार सकते हैं।",
+    "Details fetched. You can still correct anything below.": "विवरण ला दिए गए। आप नीचे कुछ भी सुधार सकते हैं।",
+    "Enter your licence number and tap Fetch details to fill these. Or fill them in by hand, exactly as printed on your licence.": "अपना लाइसेंस नंबर लिखें और इन्हें भरने के लिए विवरण लाएँ दबाएँ। या लाइसेंस पर छपे अनुसार हाथ से भरें।",
 };

@@ -58,5 +58,6 @@ Route::middleware('auth')->group(function () {
     Route::get('onboarding/file/{field}', [OnboardingController::class, 'file']);
     Route::get('onboarding/{step}', [OnboardingController::class, 'show']);
     Route::post('onboarding/aadhaar/fetch', [OnboardingController::class, 'aadhaar'])->middleware('throttle:10,1');
+    Route::post('onboarding/licence/fetch', [OnboardingController::class, 'licence'])->middleware('throttle:10,1');
     Route::post('onboarding/{step}', [OnboardingController::class, 'save'])->middleware('throttle:60,1');
 });

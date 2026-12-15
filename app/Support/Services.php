@@ -27,6 +27,9 @@ final class Services
             'aadhaar' => ['title' => 'Aadhaar details lookup', 'note' => 'On: a driver types the Aadhaar number and the name, birth date, gender and address are fetched and saved. Off: drivers fill these in by hand.', 'connected' => true, 'fields' => [
                 'base_url' => ['API address', false, $url], 'api_key' => ['API key', true], 'client_id' => ['Client ID', false],
             ]],
+            'licence' => ['title' => 'Driving licence lookup', 'note' => 'On: a driver types the licence number and the state, dates and class are fetched and saved (the date of birth from the earlier step is sent with it). Off: drivers fill these in by hand.', 'connected' => true, 'fields' => [
+                'base_url' => ['API address', false, $url], 'api_key' => ['API key', true], 'client_id' => ['Client ID', false],
+            ]],
             'sms' => ['title' => 'SMS OTP', 'note' => 'Needs DLT registration.', 'connected' => false, 'fields' => [
                 'provider' => ['Provider', false], 'api_key' => ['API key', true], 'sender_header' => ['Header (sender ID)', false], 'dlt_entity' => ['DLT Entity ID', false], 'dlt_template' => ['DLT Template ID', false],
             ]],

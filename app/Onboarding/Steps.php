@@ -5,6 +5,7 @@ namespace App\Onboarding;
 use App\Enums\SignupType;
 use App\Models\Master;
 use App\Services\AadhaarLookup;
+use App\Services\LicenceLookup;
 use Illuminate\Validation\Rule;
 
 /**
@@ -89,7 +90,11 @@ final class Steps
         return match ($step) {
             'personal-details' => [
                 ...(AadhaarLookup::ready() ? [Field::section([
-                    Field::make('aadhaar_number', 'Aadhaar Number', 'aadhaar', ['nullable', 'regex:/^\d{12}$/'], ['maxlength' => 12, 'inputmode' => 'numeric', 'placeholder' => '12 digit Aadhaar number', 'verified_number' => $data['aadhaar_verified'] ?? null, 'wide' => true]),
+                    Field::make('aadhaar_number', 'Aadhaar Number', 'lookup', ['nullable', 'regex:/^\d{12}$/'], [
+                        'maxlength' => 12, 'min_length' => 12, 'inputmode' => 'numeric', 'placeholder' => '12 digit Aadhaar number', 'wide' => true,
+                        'lookup_url' => '/onboarding/aadhaar/fetch', 'verified_number' => $data['aadhaar_verified'] ?? null,
+                        'fills' => ['first_name', 'middle_name', 'last_name', 'dob', 'gender_id', 'guardian_name', 'current_address', 'state_id', 'city_id', 'pincode'],
+                    ]),
                 ], 'Aadhaar', 'Enter your Aadhaar number and tap Fetch details to fill the form. Or fill everything in by hand below.', 'idCard', 1)] : []),
                 Field::section([
                     Field::text('first_name', 'First Name', ['required', 'max:80']),
@@ -125,14 +130,20 @@ final class Steps
 
             'driving-licence' => [
                 Field::section([
-                    Field::text('dl_number', 'Driving Licence Number', ['required', 'regex:/^[A-Z0-9 \/-]{8,20}$/'], ['upper' => true]),
+                    LicenceLookup::ready()
+                        ? Field::make('dl_number', 'Driving Licence Number', 'lookup', ['required', 'regex:/^[A-Z0-9 \/-]{8,20}$/'], [
+                            'upper' => true, 'min_length' => 8, 'maxlength' => 20, 'placeholder' => 'e.g. RJ14 20110012345', 'wide' => true,
+                            'lookup_url' => '/onboarding/licence/fetch', 'verified_number' => $data['dl_verified'] ?? null,
+                            'fills' => ['dl_state_id', 'dl_authority', 'dl_type', 'dl_issue_date', 'dl_expiry', 'dl_classes'],
+                        ])
+                        : Field::text('dl_number', 'Driving Licence Number', ['required', 'regex:/^[A-Z0-9 \/-]{8,20}$/'], ['upper' => true]),
                     Field::select('dl_state_id', 'Issuing State', $options('states'), ['required', $exists('states')]),
                     Field::text('dl_authority', 'Issuing Authority / RTO', ['nullable', 'max:100']),
                     Field::select('dl_type', 'Licence Type / Class', $pick(['Transport', 'Non-Transport']), ['required', 'in:Transport,Non-Transport']),
                     Field::date('dl_issue_date', 'Issue Date', ['required', $today]),
                     Field::date('dl_expiry', 'Expiry / Validity Date', ['required', $future]),
                     Field::text('dl_classes', 'Authorised Vehicle Classes', ['nullable', 'max:100']),
-                ], 'Licence Details', 'Fill these in exactly as printed on your licence', 'idCard', 3),
+                ], 'Licence Details', LicenceLookup::ready() ? 'Enter your licence number and tap Fetch details to fill these. Or fill them in by hand, exactly as printed on your licence.' : 'Fill these in exactly as printed on your licence', 'idCard', 3),
                 Field::section([
                     Field::file('dl_front', 'Driving Licence Front', 'driving_licence'),
                     Field::file('dl_back', 'Driving Licence Back', 'driving_licence'),

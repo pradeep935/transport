@@ -224,6 +224,6 @@ final class Submission
 
     private function queueForReview(Party $party): void
     {
-        ApprovalRequest::submit($party->id, collect($this->form->data())->except(['pan', 'dl_number', 'rep_id_number'])->all());
+        ApprovalRequest::submit($party->id, collect($this->form->data())->except(['pan', 'dl_number', 'dl_verified', 'aadhaar_number', 'aadhaar_verified', 'rep_id_number'])->all());
     }
 }

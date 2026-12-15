@@ -11,6 +11,7 @@ use App\Onboarding\Onboarding;
 use App\Onboarding\Steps;
 use App\Onboarding\Submission;
 use App\Services\AadhaarLookup;
+use App\Services\LicenceLookup;
 use App\Support\Files;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -122,6 +123,33 @@ class OnboardingController extends Controller
         $form->put($answers + ['aadhaar_number' => $number, 'aadhaar_verified' => $number]);
 
         return back()->with('status', 'Your details were fetched from Aadhaar.');
+    }
+
+    /** Fills the licence details from the licence number and the birth date given earlier. Only while the admin has the lookup switched on. */
+    public function licence(Request $request, LicenceLookup $lookup): RedirectResponse
+    {
+        $form = $this->form($request);
+        abort_unless(LicenceLookup::ready() && $form->editable() && $form->progress()['driving-licence'] !== 'locked', 404);
+
+        $number = strtoupper(trim((string) $request->input('dl_number')));
+
+        if (! preg_match('/^[A-Z0-9 \/-]{8,20}$/', $number)) {
+            throw ValidationException::withMessages(['dl_number' => 'Enter a valid driving licence number.']);
+        }
+
+        if (! $form->data('dob')) {
+            throw ValidationException::withMessages(['dl_number' => 'Add your date of birth in Personal Details first.']);
+        }
+
+        try {
+            $answers = $lookup->fetch($number, $form->data('dob'));
+        } catch (RuntimeException $e) {
+            throw ValidationException::withMessages(['dl_number' => $e->getMessage()]);
+        }
+
+        $form->put($answers + ['dl_number' => $number, 'dl_verified' => $number]);
+
+        return back()->with('status', 'Your licence details were fetched.');
     }
 
     private function saveFields(Request $request, Onboarding $form, string $step): void
@@ -347,7 +375,7 @@ class OnboardingController extends Controller
                         'state' => Master::name('states', (int) $value),
                         'city' => Master::name('cities', (int) $value),
                         'checkbox' => 'Yes',
-                        'aadhaar' => Onboarding::mask((string) $value),
+                        'lookup' => Onboarding::mask((string) $value),
                         'date' => date('d M Y', strtotime($value)),
                         default => (string) $value,
                     }];
