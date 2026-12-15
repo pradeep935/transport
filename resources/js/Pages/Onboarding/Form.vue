@@ -1,5 +1,6 @@
 <script setup>
-import { useForm } from '@inertiajs/vue3';
+import { nextTick, ref } from 'vue';
+import { router, useForm } from '@inertiajs/vue3';
 import OnboardingLayout from '../../Layouts/OnboardingLayout.vue';
 import PdActions from '../../Components/onboarding/PdActions.vue';
 import PdField from '../../Components/onboarding/PdField.vue';
@@ -12,6 +13,21 @@ const form = useForm({
     ...props.values,
     ...Object.fromEntries(fields.filter((f) => f.type === 'file').map((f) => [f.name, null])),
 });
+
+const fetching = ref(false);
+
+// Fetching fills the locked details from the saved answers; what else was typed stays.
+function fetchAadhaar() {
+    fetching.value = true;
+    form.clearErrors('aadhaar_number');
+    router.post('/onboarding/aadhaar/fetch', { aadhaar_number: form.aadhaar_number }, {
+        preserveState: true,
+        preserveScroll: true,
+        onError: (errors) => form.setError('aadhaar_number', errors.aadhaar_number),
+        onSuccess: () => nextTick(() => props.sections.flatMap((s) => s.fields).filter((f) => f.readonly || f.name === 'aadhaar_number').forEach((f) => (form[f.name] = props.values[f.name]))),
+        onFinish: () => (fetching.value = false),
+    });
+}
 
 const visible = (field) => (!field.show_when || form[field.show_when[0]] === field.show_when[1]) && (!field.hidden_when || !form[field.hidden_when]);
 
@@ -38,7 +54,7 @@ const save = () => form.post(`/onboarding/${props.step}`, {
                 <div class="pd-grid" :class="section.columns > 1 ? `cols-${section.columns}` : ''">
                     <template v-for="field in section.fields" :key="field.name">
                         <template v-if="visible(field)">
-                            <PdField :field="field" :model-value="form[field.name]" :saved="files[field.name]" :error="form.errors[field.name]" :states="states" :cities="cities" :values="form" @update:model-value="change(field, $event)" />
+                            <PdField :field="field" :model-value="form[field.name]" :saved="files[field.name]" :error="form.errors[field.name]" :states="states" :cities="cities" :values="form" :busy="fetching" @update:model-value="change(field, $event)" @fetch="fetchAadhaar" />
                             <PdField v-if="field.expiry && (form[field.name] || files[field.name])" v-model="form[`${field.name}_expiry`]" :field="{ name: `${field.name}_expiry`, label: `${field.label}: valid until`, type: 'date', required: true }" :error="form.errors[`${field.name}_expiry`]" />
                         </template>
                     </template>

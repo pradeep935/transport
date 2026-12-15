@@ -24,6 +24,9 @@ final class Services
                 'host' => ['SMTP host', false], 'port' => ['Port (587 or 465)', false, ['integer', 'between:1,65535']], 'username' => ['Username', false], 'password' => ['Password', true],
                 'from_address' => ['From email', false, ['email']], 'from_name' => ['From name', false],
             ]],
+            'aadhaar' => ['title' => 'Aadhaar details lookup', 'note' => 'On: a driver types the Aadhaar number and the name, birth date, gender and address are fetched and saved. Off: drivers fill these in by hand.', 'connected' => true, 'fields' => [
+                'base_url' => ['API address', false, $url], 'api_key' => ['API key', true], 'client_id' => ['Client ID', false],
+            ]],
             'sms' => ['title' => 'SMS OTP', 'note' => 'Needs DLT registration.', 'connected' => false, 'fields' => [
                 'provider' => ['Provider', false], 'api_key' => ['API key', true], 'sender_header' => ['Header (sender ID)', false], 'dlt_entity' => ['DLT Entity ID', false], 'dlt_template' => ['DLT Template ID', false],
             ]],

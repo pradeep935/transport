@@ -30,4 +30,9 @@ class City extends Model
     {
         return static::whereIn('id', $ids)->pluck('name', 'id');
     }
+
+    public static function idByName(int $stateId, string $name): ?int
+    {
+        return static::where('state_id', $stateId)->where('name', $name)->value('id');
+    }
 }

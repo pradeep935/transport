@@ -1,1 +1,0 @@
-import{s as e}from"./app-BCgKOJ-w.js";var t=(t,n={})=>e.post(t,n,{preserveScroll:!0,preserveState:!0});function n(e){return new URLSearchParams(window.location.search).get(e)}export{t as n,n as t};

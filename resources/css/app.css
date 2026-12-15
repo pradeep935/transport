@@ -454,3 +454,11 @@ label.btn { position: relative; }
     .ws-main { padding: 20px 18px 32px; }
     .ws-back { margin-left: 0; }
 }
+
+/* Aadhaar lookup on the personal details step. */
+.pd-aadhaar { display: flex; gap: 10px; }
+.pd-aadhaar input { flex: 1; min-width: 0; }
+.pd-aadhaar .btn { flex: none; white-space: nowrap; }
+.pd-verified { margin: 8px 0 0; color: var(--success); font-size: 13px; font-weight: 700; }
+.pd-field input:disabled, .pd-field select:disabled, .pd-field textarea:disabled,
+.pd-field input[readonly], .pd-field textarea[readonly], .pd-field .combo input:disabled { background: #f5f6f8; color: #475467; cursor: not-allowed; }

@@ -10,6 +10,7 @@ use App\Models\Master;
 use App\Onboarding\Onboarding;
 use App\Onboarding\Steps;
 use App\Onboarding\Submission;
+use App\Services\AadhaarLookup;
 use App\Support\Files;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OnboardingController extends Controller
@@ -99,6 +101,29 @@ class OnboardingController extends Controller
         return new Onboarding($request->user());
     }
 
+    /** Fills the personal details from the Aadhaar number. Only while the admin has the lookup switched on. */
+    public function aadhaar(Request $request, AadhaarLookup $lookup): RedirectResponse
+    {
+        $form = $this->form($request);
+        abort_unless(AadhaarLookup::ready() && $form->editable(), 404);
+
+        $number = preg_replace('/\D/', '', (string) $request->input('aadhaar_number'));
+
+        if (! AadhaarLookup::isValidNumber($number)) {
+            throw ValidationException::withMessages(['aadhaar_number' => 'Enter a valid 12 digit Aadhaar number.']);
+        }
+
+        try {
+            $answers = $lookup->fetch($number);
+        } catch (RuntimeException $e) {
+            throw ValidationException::withMessages(['aadhaar_number' => $e->getMessage()]);
+        }
+
+        $form->put($answers + ['aadhaar_number' => $number, 'aadhaar_verified' => $number]);
+
+        return back()->with('status', 'Your details were fetched from Aadhaar.');
+    }
+
     private function saveFields(Request $request, Onboarding $form, string $step): void
     {
         $fields = collect($form->sections($step))->flatMap(fn ($section) => $section['fields']);
@@ -117,6 +142,12 @@ class OnboardingController extends Controller
                 if ($field['expiry'] ?? false) {
                     $input["{$name}_expiry"] = $request->input("{$name}_expiry");
                 }
+
+                continue;
+            }
+
+            if ($field['readonly'] ?? false) {
+                $input[$name] = $form->data($name);
 
                 continue;
             }
@@ -326,6 +357,7 @@ class OnboardingController extends Controller
                         'state' => Master::name('states', (int) $value),
                         'city' => Master::name('cities', (int) $value),
                         'checkbox' => 'Yes',
+                        'aadhaar' => Onboarding::mask((string) $value),
                         'date' => date('d M Y', strtotime($value)),
                         default => (string) $value,
                     }];
