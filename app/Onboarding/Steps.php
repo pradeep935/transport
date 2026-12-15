@@ -110,7 +110,7 @@ final class Steps
                     $state('', 'State', $lock('state_id')), $city('', $lock('city_id')), $pin('pincode', $lock('pincode')),
                 ], 'Address', 'Where you currently live', 'pin', 3),
                 Field::section([
-                    Field::select('id_proof', 'ID Proof Type', $pick(['Aadhaar Card', 'PAN Card']), ['required', 'in:Aadhaar Card,PAN Card']),
+                    Field::select('id_proof', 'ID Proof Type', $pick(['Aadhaar Card', 'PAN Card']), ['required', 'in:Aadhaar Card,PAN Card'], ['wide' => true]),
                     Field::text('pan', 'PAN Number', ['nullable', 'required_if:id_proof,PAN Card', self::PAN], ['maxlength' => 10, 'upper' => true, 'show_when' => ['id_proof', 'PAN Card']]),
                     Field::file('aadhaar_front', 'Aadhaar Front', 'aadhaar_front', extra: ['show_when' => ['id_proof', 'Aadhaar Card']]),
                     Field::file('aadhaar_back', 'Aadhaar Back', 'aadhaar_back', extra: ['show_when' => ['id_proof', 'Aadhaar Card']]),

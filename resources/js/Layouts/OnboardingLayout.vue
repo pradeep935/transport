@@ -28,6 +28,7 @@ const wsClass = computed(() => (props.step === 'status' ? 'ws-request-status' : 
         <section class="page ws-page">
             <div class="ws" :class="wsClass">
                 <aside class="ws-side" aria-label="Registration progress">
+                    <div class="ws-side-inner">
                     <p class="ws-kicker"><Icon name="person" /><span>{{ side.kicker }}</span></p>
                     <h2 class="ws-heading">{{ side.heading[0] }}<br><span class="brand-red">{{ side.heading[1] }}</span></h2>
                     <p class="ws-status"><span class="ws-status-dot" aria-hidden="true"></span><span><strong>Step {{ current + 1 }} of {{ total }}</strong><small>{{ side.steps[current].sub }}</small></span></p>
@@ -39,6 +40,7 @@ const wsClass = computed(() => (props.step === 'status' ? 'ws-request-status' : 
                         </li>
                     </ol>
                     <div class="ws-compact" aria-hidden="true"><span>Step {{ current + 1 }} of {{ total }} · {{ side.steps[current].label }}</span><span class="ws-bar"><span :style="{ width: `${((current + 1) / total) * 100}%` }"></span></span></div>
+                    </div>
                 </aside>
                 <section class="ws-main">
                     <div class="ws-content">

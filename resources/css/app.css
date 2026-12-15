@@ -462,3 +462,19 @@ label.btn { position: relative; }
 .pd-verified { margin: 8px 0 0; color: var(--success); font-size: 13px; font-weight: 700; }
 .pd-field input:disabled, .pd-field select:disabled, .pd-field textarea:disabled,
 .pd-field input[readonly], .pd-field textarea[readonly], .pd-field .combo input:disabled { background: #f5f6f8; color: #475467; cursor: not-allowed; }
+
+/* Registration workspace: a solid header, a sidebar that stays in view and an action bar that stays reachable. */
+.ws-header { background: var(--white); backdrop-filter: none; }
+.ws { overflow: clip; }
+.ws-side-inner { position: sticky; top: 96px; }
+.ws-content .pd-actions { position: sticky; bottom: 0; z-index: 5; margin-top: 8px; padding: 16px 0; background: var(--white); box-shadow: 0 -12px 16px -12px rgba(16, 24, 40, .12); }
+.ws-content .pd-section { padding-bottom: 4px; }
+.pd-grid .doc-upload, .pd-grid .upload-card { min-width: 0; }
+@media (max-width: 1024px) {
+    .ws-side-inner { position: static; }
+}
+.ws-side-inner { max-height: calc(100vh - 120px); margin: 0 -16px; padding: 0 16px; overflow-y: auto; scrollbar-width: thin; }
+@media (max-width: 1024px) { .ws-side-inner { max-height: none; margin: 0; padding: 0; overflow: visible; } }
+.ws-content .pd { gap: 44px; }
+.pd-grid.cols-3 { align-items: end; }
+.tag-rec { white-space: nowrap; }
