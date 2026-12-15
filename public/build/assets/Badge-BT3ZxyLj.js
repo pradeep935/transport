@@ -1,0 +1,1 @@
+import{A as e,M as t,U as n,y as r}from"./app-iv1DeZmE.js";var i={__name:`Badge`,props:{tone:{type:String,default:``}},setup(i){return(a,o)=>(e(),r(`span`,{class:n([`badge`,i.tone])},[t(a.$slots,`default`)],2))}};export{i as t};

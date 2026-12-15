@@ -382,3 +382,75 @@ label.btn { position: relative; }
 .auth-radios label:has(:checked) { border-color: var(--red); background: #fff6f6; font-weight: 700; }
 .auth-radios input { width: 18px; height: 18px; margin: 0; accent-color: var(--red); }
 .auth-radios .field-error { grid-column: 1 / -1; margin: 0; }
+
+/* Registration workspace header and content. */
+.ws-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 72px;
+    padding: 10px 32px;
+    border-bottom: 1px solid var(--ws-border);
+    background: rgba(255, 255, 255, .96);
+    backdrop-filter: blur(8px);
+}
+.ws-header .wt-logo { justify-self: start; }
+.ws-header .wt-logo-md { font-size: 28px; }
+.ws-header-actions { display: flex; align-items: center; gap: 12px; }
+.ws-header-actions .lang-switch label { min-width: 76px; padding: 7px 14px; }
+.ws-header-actions .call-link { min-height: 40px; padding: 0 16px; border: 1px solid var(--ws-border); border-radius: 10px; background: var(--white); font-size: 14px; }
+.ws-header-actions .call-link:hover { border-color: var(--red); background: var(--ws-red-soft); box-shadow: none; }
+.ws-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--ws-border);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--black);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+}
+.ws-logout svg { width: 18px; height: 18px; fill: none; stroke: currentColor; }
+.ws-logout:hover { border-color: var(--red); background: var(--ws-red-soft); color: var(--red); }
+.ws-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 14px 12px;
+    color: var(--ws-muted);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.ws-back svg { width: 18px; height: 18px; }
+.ws-back:hover { color: var(--red); }
+.ws-step.is-link { cursor: pointer; transition: background .15s; }
+.ws-step.is-link:hover { background: #f0f1f4; }
+.ws-step.is-link:hover .ws-step-text strong { color: var(--red); }
+.ws-step-hit { position: absolute; inset: 0; border-radius: inherit; }
+.ws-content { max-width: 880px; }
+.ws-main { padding: 36px 56px 56px; }
+.ws-title { margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--ws-border); }
+.ws-title h1 { font-size: 30px; }
+.ws-content .pd { gap: 28px; }
+.ws-content .approved-card { padding: 22px 24px; border-radius: 16px; }
+@media (max-width: 820px) {
+    .ws-header { padding: 8px 14px; min-height: 60px; }
+    .ws-header .wt-logo-md { font-size: 22px; }
+    .ws-header .wt-tagline { display: none; }
+    .ws-header-actions { gap: 8px; }
+    .ws-header-actions .call-link span:last-child, .ws-logout span { display: none; }
+    .ws-header-actions .call-link, .ws-logout { padding: 0; width: 40px; justify-content: center; }
+    .ws-header-actions .lang-switch label { min-width: 0; padding: 6px 10px; font-size: 13px; }
+    .ws-main { padding: 20px 18px 32px; }
+    .ws-back { margin-left: 0; }
+}

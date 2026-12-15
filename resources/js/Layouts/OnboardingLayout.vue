@@ -1,5 +1,6 @@
 <script setup>
 import LangSwitch from '../Components/LangSwitch.vue';
+import CallLink from '../Components/public/CallLink.vue';
 import { computed } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import Logo from '../Components/Logo.vue';
@@ -16,11 +17,13 @@ const wsClass = computed(() => `ws-${props.step}`);
 <template>
     <Head :title="meta.title" />
     <main class="shell ws-shell">
-        <header class="topbar">
-            <Link v-if="back" class="back-link" :href="back"><Icon name="back" /><span>Back</span></Link>
-            <span v-else></span>
+        <header class="ws-header">
             <Logo size="md" />
-            <span class="db-actions"><LangSwitch /><button type="button" class="call-link wt-link" @click="router.post('/logout')">Logout</button></span>
+            <div class="ws-header-actions">
+                <CallLink />
+                <LangSwitch />
+                <button type="button" class="ws-logout" @click="router.post('/logout')"><Icon name="logout" /><span>Logout</span></button>
+            </div>
         </header>
         <section class="page ws-page">
             <div class="ws" :class="wsClass">
@@ -39,6 +42,7 @@ const wsClass = computed(() => `ws-${props.step}`);
                 </aside>
                 <section class="ws-main">
                     <div class="ws-content">
+                        <Link v-if="back" class="ws-back" :href="back"><Icon name="back" /><span>Back</span></Link>
                         <p class="ws-count">Step {{ String(current + 1).padStart(2, '0') }} / {{ String(total).padStart(2, '0') }}</p>
                         <div class="ws-title"><span class="ws-title-icon"><Icon :name="meta.icon" /></span><div><h1>{{ meta.title }}</h1><p>{{ meta.note }}</p></div></div>
                         <p v-if="flash" class="wt-status" role="status">{{ flash }}</p>

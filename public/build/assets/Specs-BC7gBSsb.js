@@ -1,0 +1,1 @@
+import{A as e,K as t,M as n,S as r,g as i,j as a,m as o,y as s}from"./app-iv1DeZmE.js";var c={class:`db-specs`},l={__name:`Specs`,props:{rows:Array},setup(l){return(u,d)=>(e(),s(`dl`,c,[(e(!0),s(o,null,a(l.rows,([a,o])=>(e(),s(`div`,{key:a},[i(`dt`,null,t(a),1),i(`dd`,null,[n(u.$slots,a,{},()=>[r(t(o),1)])])]))),128))]))}};export{l as t};
