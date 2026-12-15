@@ -1,0 +1,1 @@
+var e=e=>e==null||e===``?`Negotiable`:`₹${Number(e).toLocaleString(`en-IN`)}`,t=e=>e?new Date(`${e}T00:00:00`).toLocaleDateString(`en-GB`,{day:`2-digit`,month:`short`,year:`numeric`}):`—`,n=e=>e.distance?`${e.distance.toLocaleString(`en-IN`)} km`:`Distance n/a`,r={Paid:`green`,"Partially Paid":`yellow`,Pending:`yellow`,Overdue:`red`};export{r as i,n,e as r,t};
