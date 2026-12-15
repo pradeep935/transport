@@ -51,7 +51,7 @@ final class Steps
     {
         [$label, $sub, $title, $note, $icon] = [
             'personal-details' => ['Personal Details', 'Your basic information', 'Personal Details', 'Tell us a little about yourself so we can complete your driver profile.', 'person'],
-            'identity' => ['Identity Verification', 'KYC & selfie checks', 'Identity Verification', 'Complete KYC status checks for the driver profile.', 'shield'],
+            'identity' => ['Identity Verification', 'Checked by Wheeltrack', 'Identity Verification', 'Wheeltrack checks your identity before approval.', 'shield'],
             'driving-licence' => ['Driving Licence', 'Licence verification', 'Driving Licence', 'Enter your licence information.', 'idCard'],
             'operating-model' => ['Operating Model', 'How you operate', 'Operating Model', 'Select the option that best describes how you drive.', 'truck'],
             'vehicle' => ['Vehicle Registration', 'Enter registration number', 'Vehicle Registration', 'Enter your vehicle registration number.', 'truck'],

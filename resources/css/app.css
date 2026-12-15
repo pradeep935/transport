@@ -480,3 +480,9 @@ label.btn { position: relative; }
 .tag-rec { white-space: nowrap; }
 .ws-back { display: flex; width: fit-content; margin: 0 0 14px; }
 .ws-count { margin-top: 0; }
+
+/* Identity step: a plain explanation instead of a progress list. */
+.pd-lead { margin: 0; color: var(--black); font-size: 16px; font-weight: 600; }
+.pd-points { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pd-points li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--ws-border); border-radius: 12px; background: var(--white); font-size: 15px; font-weight: 600; }
+.pd-points svg { flex: none; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--success); color: var(--white); }

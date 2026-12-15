@@ -245,10 +245,6 @@ class OnboardingController extends Controller
     private function extra(Onboarding $form, string $step): array
     {
         return match ($step) {
-            'identity' => ['stages' => [
-                ['Address', 'ok'], ['Identity Verification', 'manual'], ['KYC / DigiLocker', 'manual'],
-                ['Identity Confirmation', 'manual'], ['Selfie Capture', 'ok'], ['Liveness Check', 'manual'],
-            ]],
             'operating-model' => ['model' => $form->data('model')],
             'compliance' => ['checks' => array_map(fn ($check) => [$check[0], $form->complete($check[1])], [['RC Verification', 'rc'], ['Insurance Verification', 'insurance'], ['PUC Verification', 'puc'], ['Fitness / Permit', 'fitness-permit']])],
             'transporter-details' => ['transporter' => $this->transporterCard($form), 'driver' => ['name' => trim($form->data('first_name').' '.$form->data('last_name')), 'mobile' => $form->user->mobile, 'licence' => Onboarding::mask($form->data('dl_number', ''))], 'confirmed' => $form->complete('transporter-details')],
