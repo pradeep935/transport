@@ -39,7 +39,9 @@ class OnboardingController extends Controller
         abort_unless(in_array($step, Steps::keys($form->flow()), true), 404);
 
         if (! $form->editable()) {
-            return redirect('/onboarding/status');
+            return $step === 'review'
+                ? redirect('/onboarding/status')
+                : Inertia::render('Onboarding/Readonly', ['summary' => $this->summary($form, $step), 'back' => '/onboarding/status'] + $this->shared($form, $step));
         }
 
         if ($form->progress()[$step] === 'locked') {
@@ -190,14 +192,14 @@ class OnboardingController extends Controller
     private function shared(Onboarding $form, string $step): array
     {
         $flow = $form->flow();
-        $progress = $form->progress();
+        $progress = $step === 'status' || ($form->draft->submitted_at && ! $form->editable()) ? array_fill_keys(Steps::keys($flow), 'done') : $form->progress();
         $done = fn (string $label, string $sub) => ['label' => $label, 'sub' => $sub, 'state' => 'done', 'href' => null];
         $keys = Steps::keys($flow);
         $side = array_map(function (string $key) use ($progress, $form) {
             $meta = Steps::meta($key);
             $state = $progress[$key] ?? 'locked';
 
-            return ['key' => $key, 'label' => $meta['label'], 'sub' => $meta['sub'], 'state' => $state, 'href' => $state !== 'locked' && $form->editable() ? "/onboarding/$key" : null];
+            return ['key' => $key, 'label' => $meta['label'], 'sub' => $meta['sub'], 'state' => $state, 'href' => $state !== 'locked' && ($form->editable() || $form->draft->submitted_at) ? "/onboarding/$key" : null];
         }, $keys);
         // Verified while creating the account.
         $account = [$done('Mobile & Email', 'Verify phone & email'), $done('Password', 'Secure your account'), $done('Consent', 'Terms & preferences')];
@@ -297,13 +299,13 @@ class OnboardingController extends Controller
     }
 
     /** Saved answers as label/value rows, one block per step, for the review screen. */
-    private function summary(Onboarding $form): array
+    private function summary(Onboarding $form, ?string $only = null): array
     {
         $blocks = [];
         $progress = $form->progress();
 
         foreach (Steps::keys($form->flow()) as $key) {
-            if ($key === 'review') {
+            if ($key === 'review' || ($only !== null && $key !== $only)) {
                 continue;
             }
 

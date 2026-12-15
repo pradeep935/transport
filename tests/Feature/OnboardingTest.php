@@ -108,6 +108,7 @@ class OnboardingTest extends TestCase
         $this->assertDatabaseHas('approval_requests', ['account_status_id' => 2, 'version' => 1]);
         $this->actingAs($user)->get('/onboarding/status')->assertInertia(fn ($page) => $page->component('Onboarding/Status')->where('state', 'pending'));
         $this->step($user, 'vehicle', ['registration_number' => 'RJ14AB1111'])->assertForbidden();
+        $this->actingAs($user)->get('/onboarding/vehicle')->assertInertia(fn ($page) => $page->component('Onboarding/Readonly')->where('summary.0.label', 'Vehicle Registration')->where('side.steps.5.state', 'done'));
 
         // Asked for more information: the answers open again and resubmitting updates the same records.
         $this->artisan('account:decide', ['mobile' => $user->mobile, 'decision' => 'info', '--remarks' => 'Upload a clearer RC.'])->assertSuccessful();
