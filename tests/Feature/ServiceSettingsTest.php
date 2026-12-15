@@ -80,11 +80,18 @@ class ServiceSettingsTest extends TestCase
 
     public function test_saved_contact_details_reach_the_website(): void
     {
-        $this->get('/')->assertInertia(fn (Page $page) => $page->where('contact', []));
+        $this->get('/')->assertInertia(fn (Page $page) => $page->where('contact', ['phone' => ServiceSetting::DEFAULT_PHONE]));
 
         $this->admin()->post('/admin/services/contact', ['values' => ['phone' => '+91 98290 00000', 'instagram_url' => 'https://instagram.com/wheeltrack']])->assertSessionHasNoErrors();
         $this->post('/admin/services/contact', ['values' => ['instagram_url' => 'not a link']])->assertSessionHasErrors('values.instagram_url');
 
         $this->get('/')->assertInertia(fn (Page $page) => $page->where('contact.phone', '+91 98290 00000'));
+    }
+
+    public function test_the_call_number_falls_back_to_a_default_until_the_admin_saves_one(): void
+    {
+        ServiceSetting::where('code', 'contact')->delete();
+
+        $this->get('/')->assertInertia(fn (Page $page) => $page->where('contact.phone', ServiceSetting::DEFAULT_PHONE));
     }
 }

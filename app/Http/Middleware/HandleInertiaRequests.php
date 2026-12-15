@@ -53,7 +53,7 @@ class HandleInertiaRequests extends Middleware
             'admin' => fn () => $request->is('admin', 'admin/*') && ($admin = $request->user('admin'))
                 ? ['name' => $admin->name, 'platformAdmin' => $admin->isPlatformAdmin(), 'pending' => $this->pendingWork()] : null,
             // Support number and links, as saved in the admin panel.
-            'contact' => fn () => (object) ServiceSetting::active('contact'),
+            'contact' => fn () => (object) ServiceSetting::contact(),
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
             ],

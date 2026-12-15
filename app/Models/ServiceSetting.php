@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Accounts and keys of outside services, entered in the admin panel instead of .env. */
 class ServiceSetting extends Model
 {
+    public const DEFAULT_PHONE = '+91 98765 43210';
+
     protected $guarded = ['id'];
 
     protected $hidden = ['settings'];
@@ -38,5 +40,15 @@ class ServiceSetting extends Model
     public static function active(string $code): array
     {
         return static::where('code', $code)->where('is_active', true)->first()?->values() ?? [];
+    }
+
+    /**
+     * Contact details for the site: what the admin saved, with a default support number so the Call Us button always shows.
+     *
+     * @return array<string, string>
+     */
+    public static function contact(): array
+    {
+        return array_filter(static::active('contact')) + ['phone' => self::DEFAULT_PHONE];
     }
 }
