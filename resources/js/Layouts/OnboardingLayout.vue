@@ -11,7 +11,7 @@ const props = defineProps({ step: String, meta: Object, side: Object, back: Stri
 const flash = computed(() => usePage().props.flash.status);
 const current = computed(() => Math.max(0, props.side.steps.findIndex((s) => s.key === props.step)));
 const total = computed(() => props.side.steps.length);
-const wsClass = computed(() => `ws-${props.step}`);
+const wsClass = computed(() => (props.step === 'status' ? 'ws-request-status' : `ws-${props.step}`));
 </script>
 
 <template>
