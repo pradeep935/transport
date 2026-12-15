@@ -16,7 +16,8 @@ const form = useForm({
 
 const fetching = ref(false);
 
-// Fetching fills the locked details from the saved answers; what else was typed stays.
+// Fetching fills these from the saved answers. Everything stays editable.
+const fetched = ['aadhaar_number', 'first_name', 'middle_name', 'last_name', 'dob', 'gender_id', 'guardian_name', 'current_address', 'state_id', 'city_id', 'pincode'];
 function fetchAadhaar() {
     fetching.value = true;
     form.clearErrors('aadhaar_number');
@@ -24,7 +25,7 @@ function fetchAadhaar() {
         preserveState: true,
         preserveScroll: true,
         onError: (errors) => form.setError('aadhaar_number', errors.aadhaar_number),
-        onSuccess: () => nextTick(() => props.sections.flatMap((s) => s.fields).filter((f) => f.readonly || f.name === 'aadhaar_number').forEach((f) => (form[f.name] = props.values[f.name]))),
+        onSuccess: () => nextTick(() => fetched.filter((name) => name in props.values).forEach((name) => (form[name] = props.values[name]))),
         onFinish: () => (fetching.value = false),
     });
 }

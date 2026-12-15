@@ -146,12 +146,6 @@ class OnboardingController extends Controller
                 continue;
             }
 
-            if ($field['readonly'] ?? false) {
-                $input[$name] = $form->data($name);
-
-                continue;
-            }
-
             $value = $request->input($name);
             $input[$name] = match (true) {
                 $field['type'] === 'checkbox' => $request->boolean($name),

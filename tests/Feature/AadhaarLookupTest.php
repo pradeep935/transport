@@ -63,7 +63,7 @@ class AadhaarLookupTest extends TestCase
         $this->actingAs($user)->post('/onboarding/aadhaar/fetch', ['aadhaar_number' => self::NUMBER])->assertNotFound();
     }
 
-    public function test_the_number_comes_first_and_fetching_saves_and_locks_the_details(): void
+    public function test_the_number_comes_first_and_fetching_fills_the_details(): void
     {
         $this->switchOn();
         $this->fakeAnswer();
@@ -76,28 +76,30 @@ class AadhaarLookupTest extends TestCase
         $this->get('/onboarding/personal-details')->assertInertia(fn (Page $page) => $page
             ->where('values.first_name', 'Ravi')->where('values.middle_name', 'Kumar')->where('values.last_name', 'Meena')
             ->where('values.dob', '1990-05-05')->where('values.gender_id', 1)->where('values.pincode', '302001')
-            ->where('sections.1.fields.0.readonly', true));
+        );
     }
 
-    public function test_fetched_details_cannot_be_changed_and_the_step_needs_a_fetch(): void
+    public function test_the_details_can_be_filled_by_hand_or_corrected_after_a_fetch(): void
     {
         $this->switchOn();
         $this->fakeAnswer();
         $user = $this->driver();
-
-        $this->actingAs($user)->post('/onboarding/personal-details', ['aadhaar_number' => self::NUMBER])->assertSessionHasErrors('aadhaar_number');
-
-        $this->post('/onboarding/aadhaar/fetch', ['aadhaar_number' => self::NUMBER]);
         $city = DB::table('cities')->where('name', 'Jaipur')->first();
         $image = fn (string $name) => UploadedFile::fake()->createWithContent($name, base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAAA//EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AN//Z'));
-        $this->post('/onboarding/personal-details', [
-            'aadhaar_number' => self::NUMBER, 'first_name' => 'Someone Else', 'last_name' => 'Else', 'dob' => '1980-01-01', 'gender_id' => 2, 'current_address' => 'Some other long address',
-            'permanent_same' => '1', 'state_id' => $city->state_id, 'city_id' => $city->id, 'pincode' => '111111', 'id_proof' => 'Aadhaar Card',
+        $details = fn (string $first, array $more = []) => $more + [
+            'first_name' => $first, 'last_name' => 'Meena', 'dob' => '1990-05-05', 'gender_id' => 1, 'current_address' => '12 Station Road, Jaipur',
+            'permanent_same' => '1', 'state_id' => $city->state_id, 'city_id' => $city->id, 'pincode' => '302001', 'id_proof' => 'Aadhaar Card',
             'aadhaar_front' => $image('a.jpg'), 'aadhaar_back' => $image('b.jpg'), 'profile_photo' => $image('c.jpg'),
-        ])->assertSessionHasNoErrors();
+        ];
 
-        $this->assertSame(['Ravi', '1990-05-05', 1, '302001'], array_values(array_intersect_key($this->draftData($user), array_flip(['first_name', 'dob', 'gender_id', 'pincode']))));
-        $this->post('/onboarding/personal-details', ['aadhaar_number' => '234567890000'])->assertSessionHasErrors('aadhaar_number');
+        $this->actingAs($user)->post('/onboarding/personal-details', $details('Ravi'))->assertSessionHasNoErrors()->assertRedirect('/onboarding/identity');
+
+        $this->post('/onboarding/aadhaar/fetch', ['aadhaar_number' => self::NUMBER])->assertSessionHasNoErrors();
+        $this->post('/onboarding/personal-details', $details('Corrected', ['aadhaar_number' => self::NUMBER]))->assertSessionHasNoErrors();
+
+        $this->assertSame('Corrected', $this->draftData($user)['first_name']);
+        $this->assertSame(self::NUMBER, $this->draftData($user)['aadhaar_number']);
+        $this->post('/onboarding/personal-details', $details('Ravi', ['aadhaar_number' => '1234']))->assertSessionHasErrors('aadhaar_number');
     }
 
     public function test_a_wrong_or_unknown_number_shows_a_message(): void

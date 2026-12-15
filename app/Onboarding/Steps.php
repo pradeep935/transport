@@ -82,32 +82,30 @@ final class Steps
         $pick = fn (array $values) => array_map(fn ($v) => ['id' => $v, 'name' => $v], $values);
         $today = 'before_or_equal:today';
         $future = 'after_or_equal:today';
-        $verified = AadhaarLookup::ready() && ! empty($data['aadhaar_verified']);
-        $lock = fn (string $name) => ['readonly' => $verified && ! empty($data[$name])];
-        $state = fn (string $prefix, string $label = 'State', array $extra = []) => Field::make($prefix.'state_id', $label, 'state', ['required', $exists('states')], $extra);
-        $city = fn (string $prefix, array $extra = []) => Field::make($prefix.'city_id', 'District / City', 'city', ['required', Rule::exists('cities', 'id')->where('state_id', (int) ($data[$prefix.'state_id'] ?? 0))], ['state' => $prefix.'state_id'] + $extra);
-        $pin = fn (string $name, array $extra = []) => Field::text($name, 'Pincode', ['required', self::PIN], ['maxlength' => 6, 'inputmode' => 'numeric'] + $extra);
+        $state = fn (string $prefix, string $label = 'State') => Field::make($prefix.'state_id', $label, 'state', ['required', $exists('states')]);
+        $city = fn (string $prefix) => Field::make($prefix.'city_id', 'District / City', 'city', ['required', Rule::exists('cities', 'id')->where('state_id', (int) ($data[$prefix.'state_id'] ?? 0))], ['state' => $prefix.'state_id']);
+        $pin = fn (string $name) => Field::text($name, 'Pincode', ['required', self::PIN], ['maxlength' => 6, 'inputmode' => 'numeric']);
 
         return match ($step) {
             'personal-details' => [
                 ...(AadhaarLookup::ready() ? [Field::section([
-                    Field::make('aadhaar_number', 'Aadhaar Number', 'aadhaar', ['required', 'regex:/^\d{12}$/'], ['maxlength' => 12, 'inputmode' => 'numeric', 'placeholder' => '12 digit Aadhaar number', 'verified_number' => $data['aadhaar_verified'] ?? null, 'wide' => true]),
-                ], 'Aadhaar', 'Enter your Aadhaar number first. Your name, birth date, gender and address are fetched and saved.', 'idCard', 1)] : []),
+                    Field::make('aadhaar_number', 'Aadhaar Number', 'aadhaar', ['nullable', 'regex:/^\d{12}$/'], ['maxlength' => 12, 'inputmode' => 'numeric', 'placeholder' => '12 digit Aadhaar number', 'verified_number' => $data['aadhaar_verified'] ?? null, 'wide' => true]),
+                ], 'Aadhaar', 'Enter your Aadhaar number and tap Fetch details to fill the form. Or fill everything in by hand below.', 'idCard', 1)] : []),
                 Field::section([
-                    Field::text('first_name', 'First Name', ['required', 'max:80'], $lock('first_name')),
-                    Field::text('middle_name', 'Middle Name', ['nullable', 'max:80'], $lock('middle_name')),
-                    Field::text('last_name', 'Last Name', ['required', 'max:80'], $lock('last_name')),
-                    Field::date('dob', 'Date of Birth', ['required', 'before_or_equal:'.date('Y-m-d', strtotime('-18 years'))], $lock('dob')),
-                    Field::select('gender_id', 'Gender', $options('genders'), ['required', $exists('genders')], $lock('gender_id')),
+                    Field::text('first_name', 'First Name', ['required', 'max:80']),
+                    Field::text('middle_name', 'Middle Name', ['nullable', 'max:80']),
+                    Field::text('last_name', 'Last Name', ['required', 'max:80']),
+                    Field::date('dob', 'Date of Birth', ['required', 'before_or_equal:'.date('Y-m-d', strtotime('-18 years'))]),
+                    Field::select('gender_id', 'Gender', $options('genders'), ['required', $exists('genders')]),
                     Field::text('guardian_name', "Father's / Guardian's Name", ['nullable', 'max:150']),
                     Field::text('emergency_name', 'Emergency Contact Name', ['nullable', 'max:150'], ['recommended' => true]),
                     Field::make('emergency_mobile', 'Emergency Contact Number', 'phone', ['nullable', self::MOBILE], ['recommended' => true]),
                 ], columns: 3),
                 Field::section([
-                    Field::make('current_address', 'Current Address', 'textarea', ['required', 'min:10', 'max:500'], ['wide' => true] + $lock('current_address')),
+                    Field::make('current_address', 'Current Address', 'textarea', ['required', 'min:10', 'max:500'], ['wide' => true]),
                     Field::make('permanent_same', 'Permanent address is the same as current address', 'checkbox', ['boolean'], ['wide' => true]),
                     Field::make('permanent_address', 'Permanent Address', 'textarea', ['nullable', 'max:500'], ['wide' => true, 'hidden_when' => 'permanent_same']),
-                    $state('', 'State', $lock('state_id')), $city('', $lock('city_id')), $pin('pincode', $lock('pincode')),
+                    $state('', 'State'), $city(''), $pin('pincode'),
                 ], 'Address', 'Where you currently live', 'pin', 3),
                 Field::section([
                     Field::select('id_proof', 'ID Proof Type', $pick(['Aadhaar Card', 'PAN Card']), ['required', 'in:Aadhaar Card,PAN Card'], ['wide' => true]),

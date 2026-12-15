@@ -17,7 +17,6 @@ use App\Models\OrganizationMember;
 use App\Models\Party;
 use App\Models\User;
 use App\Models\Vehicle;
-use App\Services\AadhaarLookup;
 use Illuminate\Support\Facades\Validator;
 
 /** One account's registration: its saved answers, which steps are done and where it stands. */
@@ -140,10 +139,6 @@ final class Onboarding
     {
         $errors = [];
         $driverId = Driver::where('user_id', $this->user->id)->value('id');
-
-        if ($step === 'personal-details' && AadhaarLookup::ready() && ($values['aadhaar_verified'] ?? null) !== ($values['aadhaar_number'] ?? null)) {
-            $errors['aadhaar_number'] = 'Fetch your details with this Aadhaar number first.';
-        }
 
         if ($step === 'driving-licence' && ! empty($values['dl_number'])
             && DriverLicence::takenByOther(self::hash($values['dl_number']), $driverId ?? 0)) {

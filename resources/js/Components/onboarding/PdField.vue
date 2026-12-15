@@ -34,12 +34,12 @@ const wide = computed(() => props.field.wide || ['checkbox', 'textarea', 'checkl
         <div v-if="field.type === 'pills'" :id="id" class="lang-switch" role="radiogroup" :aria-label="field.label">
             <label v-for="option in options" :key="option.id" :class="{ selected: model === option.id }"><input v-model="model" type="radio" :name="field.name" :value="option.id"><span>{{ option.name }}</span></label>
         </div>
-        <Combo v-else-if="field.type === 'state' || field.type === 'city'" :id="id" v-model="model" :name="field.name" :options="options" :disabled="!options.length || field.readonly" :placeholder="field.type === 'state' ? 'Search state' : options.length ? 'Search district' : 'Select state first'" />
-        <select v-else-if="field.type === 'select'" :id="id" v-model="model" :name="field.name" :disabled="field.readonly">
+        <Combo v-else-if="field.type === 'state' || field.type === 'city'" :id="id" v-model="model" :name="field.name" :options="options" :disabled="!options.length" :placeholder="field.type === 'state' ? 'Search state' : options.length ? 'Search district' : 'Select state first'" />
+        <select v-else-if="field.type === 'select'" :id="id" v-model="model" :name="field.name">
             <option value="">Select</option>
             <option v-for="option in options" :key="option.id" :value="option.id">{{ option.name }}</option>
         </select>
-        <textarea v-else-if="field.type === 'textarea'" :id="id" v-model="model" :name="field.name" rows="3" :readonly="field.readonly"></textarea>
+        <textarea v-else-if="field.type === 'textarea'" :id="id" v-model="model" :name="field.name" rows="3"></textarea>
         <div v-else-if="field.type === 'aadhaar'" class="pd-aadhaar">
             <input :id="id" v-model="model" :name="field.name" type="text" inputmode="numeric" autocomplete="off" :maxlength="field.maxlength" :placeholder="field.placeholder">
             <button type="button" class="btn co-small" :disabled="busy || String(model || '').replace(/\D/g, '').length !== 12" @click="$emit('fetch')">{{ busy ? 'Fetching…' : field.verified_number ? 'Fetch again' : 'Fetch details' }}</button>
@@ -47,9 +47,9 @@ const wide = computed(() => props.field.wide || ['checkbox', 'textarea', 'checkl
         <div v-else-if="field.type === 'phone'" class="ws-phone pd-phone">
             <span class="pd-code">+91</span><input :id="id" v-model="model" :name="field.name" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter contact number">
         </div>
-        <input v-else :id="id" v-model="model" :name="field.name" :readonly="field.readonly" :type="field.type" :inputmode="field.inputmode" :maxlength="field.maxlength" :placeholder="field.placeholder" :autocapitalize="field.upper ? 'characters' : undefined" :class="{ 'wt-upper': field.upper }">
+        <input v-else :id="id" v-model="model" :name="field.name" :type="field.type" :inputmode="field.inputmode" :maxlength="field.maxlength" :placeholder="field.placeholder" :autocapitalize="field.upper ? 'characters' : undefined" :class="{ 'wt-upper': field.upper }">
 
-        <p v-if="field.type === 'aadhaar' && field.verified_number && String(model || '') === field.verified_number && !error" class="pd-verified">Verified. These details are saved from your Aadhaar and cannot be edited.</p>
+        <p v-if="field.type === 'aadhaar' && field.verified_number && String(model || '') === field.verified_number && !error" class="pd-verified">Fetched from your Aadhaar. You can still correct anything below.</p>
         <p v-if="error" class="field-error" role="alert">{{ error }}</p>
     </div>
 </template>
