@@ -478,3 +478,5 @@ label.btn { position: relative; }
 .ws-content .pd { gap: 44px; }
 .pd-grid.cols-3 { align-items: end; }
 .tag-rec { white-space: nowrap; }
+.ws-back { display: flex; width: fit-content; margin: 0 0 14px; }
+.ws-count { margin-top: 0; }
