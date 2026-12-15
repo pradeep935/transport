@@ -30,7 +30,7 @@ defineProps({ step: String, meta: Object, side: Object, back: String, state: Str
             <div class="pd-actions">
                 <button class="pd-back" type="button" @click="router.reload()"><span>Refresh Status</span></button>
                 <Link v-if="editable" class="ws-cta pd-next" href="/onboarding/review"><span>Review & Resubmit</span><Icon name="next" /></Link>
-                <Link v-else-if="workspace" class="ws-cta pd-next" href="/app/home"><span>Go to Dashboard</span><Icon name="next" /></Link>
+                <Link v-else-if="workspace" class="ws-cta pd-next" href="/dashboard"><span>Go to Dashboard</span><Icon name="next" /></Link>
             </div>
         </div>
     </OnboardingLayout>

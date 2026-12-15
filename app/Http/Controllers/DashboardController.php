@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Language;
+use App\Enums\PartyType;
 use App\Models\Driver;
 use App\Models\OnboardingDraft;
 use App\Support\Workspace;
@@ -29,7 +30,7 @@ class DashboardController extends Controller
 
         // Approved accounts, and ones that never went through registration here, go to their workspace.
         if ($workspace && ($workspace->isApproved() || ! OnboardingDraft::where('user_id', $user->id)->exists())) {
-            return redirect('/app/home');
+            return redirect($workspace->type === PartyType::OwnerDriver ? '/app/dashboard' : '/app/home');
         }
 
         // A driver employed by a transporter has their own page once their details are in.

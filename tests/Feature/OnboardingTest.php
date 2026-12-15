@@ -119,8 +119,8 @@ class OnboardingTest extends TestCase
         $this->assertDatabaseHas('approval_requests', ['version' => 2]);
 
         $this->artisan('account:decide', ['mobile' => $user->mobile, 'decision' => 'approve'])->assertSuccessful();
-        $this->actingAs($user)->get('/dashboard')->assertRedirect('/app/home');
-        $this->actingAs($user)->get('/app/home')->assertOk();
+        $this->actingAs($user)->get('/dashboard')->assertRedirect('/app/dashboard');
+        $this->actingAs($user)->get('/app/dashboard')->assertOk();
     }
 
     public function test_transporter_company_registers_then_accepts_a_driver(): void
