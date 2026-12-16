@@ -137,7 +137,7 @@ final class Steps
                             'fills' => ['dl_state_id', 'dl_authority', 'dl_type', 'dl_issue_date', 'dl_expiry', 'dl_classes'],
                         ])
                         : Field::text('dl_number', 'Driving Licence Number', ['required', 'regex:/^[A-Z0-9 \/-]{8,20}$/'], ['upper' => true]),
-                    Field::select('dl_state_id', 'Issuing State', $options('states'), ['required', $exists('states')]),
+                    $state('dl_', 'Issuing State'),
                     Field::text('dl_authority', 'Issuing Authority / RTO', ['nullable', 'max:100']),
                     Field::select('dl_type', 'Licence Type / Class', $pick(['Transport', 'Non-Transport']), ['required', 'in:Transport,Non-Transport']),
                     Field::date('dl_issue_date', 'Issue Date', ['required', $today]),
