@@ -486,3 +486,25 @@ label.btn { position: relative; }
 .pd-points { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .pd-points li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--ws-border); border-radius: 12px; background: var(--white); font-size: 15px; font-weight: 600; }
 .pd-points svg { flex: none; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--success); color: var(--white); }
+
+.rv-card { border: 1px solid var(--line, #e5e7eb); border-radius: 16px; background: #fff; overflow: hidden; }
+.rv-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: #fafafa; border-bottom: 1px solid var(--line, #e5e7eb); }
+.rv-head h2 { flex: 1; margin: 0; font-size: 1.05rem; }
+.rv-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #e8f6ec; color: #167a3a; }
+.rv-icon.warn { background: #fff4db; color: #a86a00; }
+.rv-icon svg { width: 18px; height: 18px; }
+.rv-edit { font-weight: 700; font-size: .9rem; color: #ef1017; padding: 6px 14px; border: 1px solid #ef1017; border-radius: 999px; text-decoration: none; }
+.rv-edit:hover { background: #ef1017; color: #fff; }
+.rv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.rv-grid > div { padding: 12px 18px; border-bottom: 1px solid #f0f0f0; min-width: 0; }
+.rv-grid > div:nth-last-child(-n+2):nth-child(odd), .rv-grid > div:last-child { border-bottom: 0; }
+.rv-grid dt { font-size: .78rem; color: #6b7280; margin-bottom: 2px; }
+.rv-grid dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.rv-grid dd { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rv-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rv-name span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-name svg { width: 16px; height: 16px; flex: none; color: #6b7280; }
+.rv-view { flex: none; font-size: .82rem; font-weight: 700; color: #ef1017; text-decoration: none; padding: 4px 12px; border-radius: 999px; background: #fff0f0; }
+.rv-view:hover { background: #ef1017; color: #fff; }
+.rv-empty { padding: 14px 18px; margin: 0; color: #6b7280; }
+@media (max-width: 700px) { .rv-grid { grid-template-columns: 1fr; } .rv-grid > div { border-bottom: 1px solid #f0f0f0 !important; } }

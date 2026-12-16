@@ -4,6 +4,8 @@ import OnboardingLayout from '../../Layouts/OnboardingLayout.vue';
 import PdActions from '../../Components/onboarding/PdActions.vue';
 import PdSection from '../../Components/onboarding/PdSection.vue';
 import TransporterCard from '../../Components/onboarding/TransporterCard.vue';
+import Icon from '../../Components/ui/Icon.vue';
+import SummaryRows from '../../Components/onboarding/SummaryRows.vue';
 import Badge from '../../Components/ui/Badge.vue';
 
 const props = defineProps({ step: String, meta: Object, side: Object, back: String, summary: Array, transporter: Object });
@@ -13,12 +15,16 @@ const form = useForm({ declaration: false });
 <template>
     <OnboardingLayout :step="step" :meta="meta" :side="side" :back="back">
         <form class="pd" @submit.prevent="form.post(`/onboarding/${props.step}`)">
-            <PdSection v-for="block in summary" :key="block.href" :title="block.label" :note="block.done ? 'Ready' : 'Needs attention'" :icon="block.done ? 'check' : 'idCard'">
-                <dl v-if="block.rows.length" class="api-grid">
-                    <div v-for="[label, value] in block.rows" :key="label"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
-                </dl>
-                <p><Badge :tone="block.done ? 'green' : 'yellow'">{{ block.done ? 'Ready' : 'Pending' }}</Badge> <Link class="btn ghost" :href="block.href">Edit</Link></p>
-            </PdSection>
+            <section v-for="block in summary" :key="block.href" class="rv-card">
+                <header class="rv-head">
+                    <span class="rv-icon" :class="{ warn: !block.done }"><Icon :name="block.done ? 'check' : 'idCard'" /></span>
+                    <h2>{{ block.label }}</h2>
+                    <Badge :tone="block.done ? 'green' : 'yellow'">{{ block.done ? 'Ready' : 'Pending' }}</Badge>
+                    <Link class="rv-edit" :href="block.href">Edit</Link>
+                </header>
+                <SummaryRows v-if="block.rows.length" :rows="block.rows" />
+                <p v-else class="rv-empty">Nothing added yet.</p>
+            </section>
             <PdSection v-if="transporter" title="Transporter" note="The association request will be sent here" icon="truck">
                 <TransporterCard :transporter="transporter" />
             </PdSection>

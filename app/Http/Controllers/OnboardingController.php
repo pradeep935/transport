@@ -394,7 +394,7 @@ class OnboardingController extends Controller
                         'lookup' => Onboarding::mask((string) $value),
                         'date' => date('d M Y', strtotime($value)),
                         default => (string) $value,
-                    }];
+                    }, $field['type'] === 'file' ? '/onboarding/file/'.$field['name'] : null];
                 }
             }
 
