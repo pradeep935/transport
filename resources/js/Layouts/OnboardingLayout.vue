@@ -48,6 +48,10 @@ const wsClass = computed(() => (props.step === 'status' ? 'ws-request-status' : 
                         <p class="ws-count">Step {{ String(current + 1).padStart(2, '0') }} / {{ String(total).padStart(2, '0') }}</p>
                         <div class="ws-title"><span class="ws-title-icon"><Icon :name="meta.icon" /></span><div><h1>{{ meta.title }}</h1><p>{{ meta.note }}</p></div></div>
                         <p v-if="flash" class="wt-status" role="status">{{ flash }}</p>
+                        <p v-if="side.later" class="pd-lead">
+                            You can also fill this later from your Dashboard.
+                            <Link class="ws-link" href="/onboarding/dashboard" method="post" as="button" type="button">Go to Dashboard</Link>
+                        </p>
                         <slot />
                     </div>
                 </section>

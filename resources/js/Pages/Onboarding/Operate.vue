@@ -4,7 +4,8 @@ import OnboardingLayout from '../../Layouts/OnboardingLayout.vue';
 import PdActions from '../../Components/onboarding/PdActions.vue';
 
 const props = defineProps({ step: String, meta: Object, side: Object, back: String, model: String });
-const form = useForm({ model: props.model ?? '' });
+const form = useForm({ model: props.model ?? '', dashboard: false });
+const toDashboard = () => { form.dashboard = true; form.post(`/onboarding/${props.step}`); };
 const choices = [['owner', 'Owner Driver', 'I own/manage a vehicle and drive.'], ['transporter', 'Transporter Driver', 'I drive for a transporter. I will enter my Transporter ID.']];
 </script>
 
@@ -23,6 +24,9 @@ const choices = [['owner', 'Owner Driver', 'I own/manage a vehicle and drive.'],
                     <span class="op-text">{{ text }}</span>
                 </label>
             </div>
+            <p v-if="form.model === 'owner'" class="pd-lead">
+                <button class="ws-link" type="button" :disabled="form.processing" @click="toDashboard">Save and go to Dashboard</button> – you can finish the remaining steps later.
+            </p>
             <PdActions :back="back" :busy="form.processing" :error="form.errors.model" />
         </form>
     </OnboardingLayout>

@@ -44,6 +44,38 @@ final class Submission
         });
     }
 
+    /** Gives an owner driver a workspace before the registration is finished. Submitting later fills in the rest. */
+    public function startDraft(): void
+    {
+        DB::transaction(function () {
+            $name = trim($this->d('first_name').' '.$this->d('last_name'));
+            $party = $this->form->driver()?->party;
+
+            if (! $party) {
+                $party = Party::create([
+                    'party_type_id' => PartyType::OwnerDriver->value, 'display_name' => $name, 'account_status_id' => AccountStatus::Draft->value,
+                    'public_code' => Str::random(20), 'referral_code' => strtoupper(Str::random(8)),
+                ]);
+                $party->update(['public_code' => 'WTD-'.(20000 + $party->id)]);
+            }
+
+            $driver = Driver::firstOrNew(['user_id' => $this->form->user->id]);
+            $driver->fill([
+                'party_id' => $party->id, 'first_name' => $this->d('first_name'), 'middle_name' => $this->d('middle_name'), 'last_name' => $this->d('last_name'),
+                'dob' => $this->d('dob'), 'gender_id' => $this->d('gender_id'), 'guardian_name' => $this->d('guardian_name'),
+                'current_city_id' => $this->d('city_id'), 'current_address' => $this->d('current_address'), 'pincode' => $this->d('pincode'),
+                'account_status_id' => $driver->account_status_id ?? AccountStatus::Draft->value,
+                'duty_status_id' => $driver->duty_status_id ?? DutyStatus::Rest->value,
+            ]);
+            $driver->public_code ??= Str::random(20);
+            $driver->save();
+
+            if (strlen($driver->public_code) === 20) {
+                $driver->update(['public_code' => 'DRV-'.(20000 + $driver->id)]);
+            }
+        });
+    }
+
     private function d(string $key, mixed $default = null): mixed
     {
         return $this->form->data($key, $default);

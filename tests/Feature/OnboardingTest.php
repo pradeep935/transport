@@ -123,6 +123,36 @@ class OnboardingTest extends TestCase
         $this->actingAs($user)->get('/app/dashboard')->assertOk();
     }
 
+    public function test_owner_driver_opens_the_dashboard_before_finishing_and_submits_later_into_the_same_records(): void
+    {
+        $user = $this->account(1, '9111111119');
+        $this->driverSteps($user, 'owner');
+
+        $this->step($user, 'operating-model', ['model' => 'owner', 'dashboard' => '1'])->assertRedirect('/app/dashboard');
+        $this->assertDatabaseHas('parties', ['display_name' => 'Ravi Meena', 'account_status_id' => 1]);
+        $this->actingAs($user)->get('/app/dashboard')->assertOk()->assertInertia(fn ($page) => $page->where('ws.registering', true));
+        $this->actingAs($user)->get('/dashboard')->assertRedirect('/onboarding');
+        $this->actingAs($user)->post('/onboarding/dashboard')->assertRedirect('/app/dashboard');
+
+        $later = now()->addYear()->toDateString();
+        $this->step($user, 'vehicle', ['registration_number' => 'RJ14AB7777', 'gps' => 'yes'])->assertSessionHasNoErrors();
+        $this->step($user, 'rc', ['vehicle_type_id' => 4, 'body_type_id' => 1, 'body_length_id' => 9, 'payload_class_id' => 8, 'permit_type_id' => 1, 'rc_valid_upto' => $later, 'cargo' => [1], 'rc' => $this->file()])->assertSessionHasNoErrors();
+        $this->step($user, 'insurance', ['insurance_company' => 'ABC', 'insurance_policy' => 'P-1', 'insurance_from' => '2026-01-01', 'insurance_upto' => $later, 'insurance' => $this->file()])->assertSessionHasNoErrors();
+        $this->step($user, 'puc', ['puc_number' => 'PUC-1', 'puc_from' => '2026-01-01', 'puc_upto' => $later, 'puc' => $this->file()])->assertSessionHasNoErrors();
+        $this->step($user, 'fitness-permit', ['fitness_number' => 'F-1', 'fitness_upto' => $later, 'fitness' => $this->file()])->assertSessionHasNoErrors();
+        $this->step($user, 'compliance', []);
+        $this->step($user, 'review', ['declaration' => '1'])->assertSessionHasNoErrors();
+
+        $this->assertSame([1, 1, 1], [DB::table('parties')->count(), DB::table('vehicles')->count(), DB::table('drivers')->count()]);
+        $this->assertDatabaseHas('parties', ['account_status_id' => 2]);
+    }
+
+    public function test_dashboard_shortcut_is_refused_before_the_operating_model_is_chosen(): void
+    {
+        $user = $this->account(1, '9111111118');
+        $this->actingAs($user)->post('/onboarding/dashboard')->assertForbidden();
+    }
+
     public function test_transporter_company_registers_then_accepts_a_driver(): void
     {
         $company = $this->account(2, '9222222221');

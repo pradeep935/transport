@@ -84,6 +84,7 @@ class HandleInertiaRequests extends Middleware
             'id' => $ws->type === PartyType::OwnerDriver ? $ws->driver->public_code : $ws->party->public_code,
             'person' => $ws->driver?->first_name ?? $ws->party->display_name,
             'approved' => $ws->isApproved(),
+            'registering' => $ws->party->account_status_id === AccountStatus::Draft->value,
             'suspended' => $ws->party->account_status_id === AccountStatus::Suspended->value,
             'permissions' => $ws->permissions(),
             'alerts' => Alerts::for($ws),

@@ -52,6 +52,7 @@ const initials = computed(() => ws.value.company.split(' ').map((w) => w[0]).joi
             </header>
             <div class="db-body">
                 <p v-if="ws.suspended" class="notice warning">Your account is suspended. You can look around; contact Wheeltrack support.</p>
+                <p v-else-if="ws.registering" class="notice">Your registration is not finished. Complete it to get approved. <Link href="/onboarding"><strong>Continue registration</strong></Link></p>
                 <p v-else-if="!ws.approved" class="notice">Your account is waiting for admin approval. You can look around; posting and bidding open after approval.</p>
                 <p v-if="page.props.flash.status" class="wt-status" role="status">{{ page.props.flash.status }}</p>
                 <p v-if="errors.length" class="form-alert" role="alert">{{ errors.join(' ') }}</p>

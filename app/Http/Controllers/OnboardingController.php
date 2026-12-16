@@ -81,9 +81,24 @@ class OnboardingController extends Controller
             return redirect('/onboarding/status');
         }
 
+        if ($step === 'operating-model' && $form->data('model') === 'owner' && $request->boolean('dashboard')) {
+            return $this->dashboard($request);
+        }
+
         $keys = Steps::keys($form->flow());
 
         return redirect('/onboarding/'.$keys[array_search($step, $keys, true) + 1]);
+    }
+
+    /** An owner driver can open the dashboard and finish the vehicle steps from there. */
+    public function dashboard(Request $request): RedirectResponse
+    {
+        $form = $this->form($request);
+        abort_unless($form->flow() === 'owner' && $form->editable() && $form->progress()['operating-model'] === 'done', 403);
+
+        (new Submission($form))->startDraft();
+
+        return redirect('/app/dashboard');
     }
 
     /** Only the person who uploaded a registration file can open it here. */
@@ -263,6 +278,7 @@ class OnboardingController extends Controller
             'meta' => Steps::meta($step),
             'side' => [
                 'steps' => [...$account, ...$side, ...($flow === 'driver' ? [] : [['key' => 'status', 'label' => 'Approval', 'sub' => 'Wheeltrack review', 'state' => $step === 'status' ? 'open' : 'locked', 'href' => null]])],
+                'later' => $flow === 'owner' && in_array($step, ['vehicle', 'rc', 'insurance', 'puc', 'fitness-permit', 'compliance'], true),
                 'kicker' => ['driver' => 'Driver Onboarding', 'owner' => 'Owner Driver', 'linked' => 'Transporter Driver', 'company' => 'Transporter / Shipper', 'manufacturer' => 'Manufacturer / Supplier'][$flow],
                 'heading' => ['driver' => ["Let's get you", 'road-ready.'], 'owner' => ['Get your vehicle', 'road-ready.'], 'linked' => ['Link your', 'transporter.'], 'company' => ['Register your', 'company.'], 'manufacturer' => ['Register your', 'company.']][$flow],
             ],
