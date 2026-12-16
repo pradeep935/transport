@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountStatus;
 use App\Enums\Language;
 use App\Enums\PartyType;
 use App\Models\Driver;
@@ -28,8 +29,11 @@ class DashboardController extends Controller
         $user = $request->user();
         $workspace = Workspace::for($user);
 
-        // Approved accounts, and ones that never went through registration here, go to their workspace.
-        if ($workspace && ($workspace->isApproved() || ! OnboardingDraft::where('user_id', $user->id)->exists())) {
+        // Approved accounts, ones waiting for review (they can look around), and ones that never went through registration here, go to their workspace.
+        $draft = OnboardingDraft::where('user_id', $user->id)->first();
+        $underReview = $draft?->submitted_at && $workspace?->party->account_status_id === AccountStatus::PendingReview->value;
+
+        if ($workspace && ($workspace->isApproved() || ! $draft || $underReview)) {
             return redirect($workspace->type === PartyType::OwnerDriver ? '/app/dashboard' : '/app/home');
         }
 

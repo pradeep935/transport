@@ -106,7 +106,8 @@ class OnboardingTest extends TestCase
 
         $this->assertDatabaseHas('vehicles', ['registration_number' => 'RJ14AB9999', 'account_status_id' => 2]);
         $this->assertDatabaseHas('approval_requests', ['account_status_id' => 2, 'version' => 1]);
-        $this->actingAs($user)->get('/onboarding/status')->assertInertia(fn ($page) => $page->component('Onboarding/Status')->where('state', 'pending'));
+        $this->actingAs($user)->get('/onboarding/status')->assertInertia(fn ($page) => $page->component('Onboarding/Status')->where('state', 'pending')->where('workspace', true));
+        $this->actingAs($user)->get('/dashboard')->assertRedirect('/app/dashboard');
         $this->step($user, 'vehicle', ['registration_number' => 'RJ14AB1111'])->assertForbidden();
         $this->actingAs($user)->get('/onboarding/vehicle')->assertInertia(fn ($page) => $page->component('Onboarding/Readonly')->where('summary.0.label', 'Vehicle Registration')->where('side.steps.5.state', 'done'));
 

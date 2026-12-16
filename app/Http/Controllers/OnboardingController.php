@@ -429,7 +429,7 @@ class OnboardingController extends Controller
                 $linked ? ['Transporter ID', $form->data('transporter_code')] : null,
                 ['Submitted On', date('d M Y', strtotime($form->draft->submitted_at))],
             ])),
-            'workspace' => $status === AccountStatus::Approved && $party !== null,
+            'workspace' => in_array($status, [AccountStatus::Approved, AccountStatus::PendingReview], true) && $party !== null,
         ]);
     }
 }
