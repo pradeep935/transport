@@ -37,15 +37,17 @@ const clear = () => {
         <label class="op-field"><span>Rows per page</span>
             <select v-model.number="size" @change="apply"><option :value="25">25</option><option :value="50">50</option><option :value="100">100</option></select>
         </label>
-        <label class="op-field"><span>Search</span><input v-model="query" :placeholder="placeholder"></label>
+        <label class="op-field op-search-field"><span>Search</span><input v-model="query" :placeholder="placeholder"></label>
         <button class="btn co-small" type="submit">Search</button>
         <button v-if="isFiltered" class="btn-ghost co-small" type="button" @click="clear">Clear filters</button>
     </form>
 </template>
 
 <style scoped>
-.op-filterbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
-.op-filterbar .op-field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; min-width: 170px; }
-.op-filterbar .op-field select, .op-filterbar .op-field input { min-height: 40px; padding: 8px 12px; border: 1px solid #d8dee8; border-radius: 8px; background: #fff; font-weight: 400; }
+.op-filterbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid #eef0f4; }
+.op-filterbar .op-field { display: grid; gap: 4px; width: auto; flex: 0 1 190px; min-width: 150px; font-size: 12px; font-weight: 700; color: #475467; text-transform: uppercase; letter-spacing: .03em; }
+.op-filterbar .op-search-field { flex: 1 1 240px; }
+.op-filterbar .op-field select, .op-filterbar .op-field input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #d8dee8; border-radius: 8px; background-color: #fff; font-size: 14px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.op-filterbar .btn { min-height: 40px; }
 .btn-ghost { background: none; border: 0; color: var(--danger); font-weight: 600; cursor: pointer; min-height: 40px; }
 </style>
