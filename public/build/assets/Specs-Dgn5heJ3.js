@@ -1,1 +1,0 @@
-import{C as e,M as t,N as n,_ as r,b as i,h as a,j as o,q as s}from"./app-B8DYtAU2.js";var c={class:`db-specs`},l={__name:`Specs`,props:{rows:Array},setup(l){return(u,d)=>(o(),i(`dl`,c,[(o(!0),i(a,null,t(l.rows,([t,a])=>(o(),i(`div`,{key:t},[r(`dt`,null,s(t),1),r(`dd`,null,[n(u.$slots,t,{},()=>[e(s(a),1)])])]))),128))]))}};export{l as t};

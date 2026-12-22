@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 
 // selects: [{ param, label, value, default, options: [[value, label]] }]. A value equal to its default is left out of the address.
@@ -8,8 +8,6 @@ const props = defineProps({ url: String, selects: Array, q: String, placeholder:
 const values = ref(Object.fromEntries(props.selects.map((s) => [s.param, s.value])));
 const query = ref(props.q || '');
 const size = ref(props.perPage);
-
-const isFiltered = computed(() => props.selects.some((s) => s.value !== s.default) || props.q);
 
 const go = (state, text, rows) => {
     const params = { ...props.keep };
@@ -39,7 +37,7 @@ const clear = () => {
         </label>
         <label class="op-field op-search-field"><span>Search</span><input v-model="query" :placeholder="placeholder"></label>
         <button class="btn co-small" type="submit">Filter</button>
-        <button v-if="isFiltered" class="btn-ghost co-small" type="button" @click="clear">Clear filters</button>
+        <button class="btn ghost co-small" type="button" @click="clear">Clear</button>
     </form>
 </template>
 
@@ -49,5 +47,4 @@ const clear = () => {
 .op-filterbar .op-search-field { flex: 1 1 240px; }
 .op-filterbar .op-field select, .op-filterbar .op-field input { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #d8dee8; border-radius: 8px; background-color: #fff; font-size: 14px; font-weight: 400; text-transform: none; letter-spacing: 0; }
 .op-filterbar .btn { min-height: 40px; }
-.btn-ghost { background: none; border: 0; color: var(--danger); font-weight: 600; cursor: pointer; min-height: 40px; }
 </style>
