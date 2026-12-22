@@ -1,0 +1,1 @@
+import{C as e,N as t,_ as n,b as r,j as i,q as a}from"./app-DChqUPw-.js";var o={class:`db-card co-card`},s={class:`db-card-head`},c={__name:`Card`,props:{title:String},setup(c){return(l,u)=>(i(),r(`section`,o,[n(`header`,s,[n(`h2`,null,[t(l.$slots,`title`,{},()=>[e(a(c.title),1)])]),t(l.$slots,`head`)]),t(l.$slots,`default`)]))}};export{c as t};

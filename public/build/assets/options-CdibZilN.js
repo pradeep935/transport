@@ -1,0 +1,1 @@
+var e=(e,t,n=0)=>[[n,t],...e.map(e=>[e.id,e.name])];export{e as t};
