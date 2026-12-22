@@ -25,7 +25,10 @@ class DocumentController extends Controller
     {
         $state = array_key_exists((string) $request->query('state'), self::STATES) ? (string) $request->query('state') : 'waiting';
         $search = trim((string) $request->query('q'));
-        $list = Document::adminList($state, $search);
+        $partyType = (int) $request->query('party_type');
+        $documentType = (int) $request->query('document_type');
+        $perPage = $this->perPage($request);
+        $list = Document::adminList($state, $search, $partyType, $documentType, $perPage);
 
         $list->through(function (Document $d) {
             $person = trim("{$d->first_name} {$d->last_name}");
@@ -36,12 +39,15 @@ class DocumentController extends Controller
                 'expired' => $d->valid_upto && $d->valid_upto < date('Y-m-d'),
                 'status' => Master::name('verification_statuses', $d->verification_status_id), 'reason' => $d->rejection_reason,
                 'owner' => $d->registration_number ?? ($d->display_name ?? $person),
-                'account' => $d->display_name ?? 'Company driver',
+                'account' => $d->party_type_id ? Master::name('party_types', $d->party_type_id) : 'Company driver',
                 'link' => $d->party_id ? "/admin/accounts/{$d->party_id}" : ($d->driver_id ? "/admin/drivers/{$d->driver_id}" : null),
             ];
         });
 
-        return Inertia::render('Admin/Documents', ['list' => $list, 'state' => $state, 'search' => $search, 'states' => self::STATES]);
+        return Inertia::render('Admin/Documents', ['list' => $list, 'state' => $state, 'search' => $search, 'states' => self::STATES,
+            'partyType' => $partyType, 'partyTypes' => Master::options('party_types'),
+            'documentType' => $documentType, 'documentTypes' => Master::options('document_types'), 'perPage' => $perPage,
+        ]);
     }
 
     public function show(Request $request, Document $document): StreamedResponse

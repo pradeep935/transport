@@ -29,11 +29,13 @@ class ReviewController extends Controller
     {
         $status = (int) $request->query('status', AccountStatus::PendingReview->value);
         $search = trim((string) $request->query('q'));
-        $list = Party::reviewList($status, $search, $status === AccountStatus::PendingReview->value, $request->boolean('new') ? date('Y-m-01 00:00:00') : null);
+        $type = (int) $request->query('type');
+        $perPage = $this->perPage($request);
+        $list = Party::reviewList($status, $search, $status === AccountStatus::PendingReview->value, $request->boolean('new') ? date('Y-m-01 00:00:00') : null, $type, $perPage);
 
         $list->through(fn ($p) => [
             'id' => $p->id, 'code' => $p->public_code, 'name' => $p->display_name,
-            'type' => Master::name('party_types', $p->party_type_id), 'updated' => $this->day($p->updated_at, true),
+            'type' => Master::name('party_types', $p->party_type_id), 'status' => Master::name('account_statuses', $p->account_status_id), 'statusId' => $p->account_status_id, 'updated' => $this->day($p->updated_at, true),
         ]);
         $counts = Party::countsByStatus();
 
@@ -41,6 +43,9 @@ class ReviewController extends Controller
             'list' => $list,
             'status' => $status,
             'search' => $search,
+            'type' => $type,
+            'perPage' => $perPage,
+            'types' => collect(Master::options('party_types')),
             'tabs' => collect(AccountStatus::cases())->reject(fn ($s) => $s === AccountStatus::Draft)
                 ->map(fn ($s) => [$s->value, Master::name('account_statuses', $s->value), $counts[$s->value] ?? 0])->values()
                 ->prepend([0, 'All', $counts->except(AccountStatus::Draft->value)->sum()]),

@@ -18,8 +18,8 @@ class TruckController extends Controller
 {
     public function index(Request $request): Response
     {
-        $filters = ['work' => (int) $request->query('work'), 'approval' => (int) $request->query('approval'), 'q' => trim((string) $request->query('q'))];
-        $list = Vehicle::adminList($filters['work'], $filters['approval'], $filters['q']);
+        $filters = ['work' => (int) $request->query('work'), 'approval' => (int) $request->query('approval'), 'q' => trim((string) $request->query('q')), 'type' => (int) $request->query('type')];
+        $list = Vehicle::adminList($filters['work'], $filters['approval'], $filters['q'], $filters['type'], $this->perPage($request));
 
         $list->through(fn (Vehicle $v) => [
             'id' => $v->id, 'number' => $v->registration_number, 'partyId' => $v->owner_party_id, 'owner' => $v->owner?->display_name,
@@ -31,6 +31,9 @@ class TruckController extends Controller
         return Inertia::render('Admin/Trucks', [
             'list' => $list,
             'filters' => $filters,
+            'perPage' => $this->perPage($request),
+            'truckTypes' => Master::options('vehicle_types'),
+            'approvals' => collect(AccountStatus::cases())->reject(fn ($s) => $s === AccountStatus::Draft)->map(fn ($s) => [$s->value, Master::name('account_statuses', $s->value)])->values(),
             'tabs' => collect(VehicleStatus::cases())->map(fn ($s) => [$s->value, Master::name('vehicle_statuses', $s->value), $counts[$s->value] ?? 0])
                 ->prepend([0, 'All', $counts->sum()]),
             'waiting' => Vehicle::pendingApproval()->count(),

@@ -169,16 +169,17 @@ class Load extends Model
     }
 
     /** Every load on the platform, narrowed by the admin's filters. */
-    public static function adminList(int $statusId, string $search, ?string $month, bool $pendingBids)
+    public static function adminList(int $statusId, string $search, ?string $month, bool $pendingBids, int $truckTypeId = 0, int $perPage = 25)
     {
         $like = '%'.addcslashes($search, '%_\\').'%';
 
         return static::with('poster')->withCount('bids')->latest('id')
             ->when($statusId, fn ($q) => $q->where('load_status_id', $statusId))
+            ->when($truckTypeId, fn ($q) => $q->where('vehicle_type_id', $truckTypeId))
             ->when($month, fn ($q) => $q->where('created_at', '>=', "$month-01 00:00:00")->where('created_at', '<', date('Y-m-01 00:00:00', strtotime("$month-01 +1 month"))))
             ->when($pendingBids, fn ($q) => $q->whereHas('bids', fn ($b) => $b->where('bid_status_id', BidStatus::Pending->value)))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('load_code', 'like', $like)->orWhereHas('poster', fn ($p) => $p->where('display_name', 'like', $like))))
-            ->paginate(25)->withQueryString();
+            ->paginate($perPage)->withQueryString();
     }
 
     /** Staff withdraws a load nobody has been given yet; waiting bids are closed with it. */

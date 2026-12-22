@@ -76,7 +76,7 @@ class Document extends Model
     private const WAITING = [VerificationStatus::Pending, VerificationStatus::UnderReview];
 
     /** $state: "waiting", "verified", "rejected", "expired" or "all". */
-    public static function adminList(string $state, string $search)
+    public static function adminList(string $state, string $search, int $partyTypeId = 0, int $documentTypeId = 0, int $perPage = 25)
     {
         $like = '%'.addcslashes($search, '%_\\').'%';
 
@@ -84,6 +84,8 @@ class Document extends Model
             ->leftJoin('parties as p', 'p.id', '=', 'documents.party_id')
             ->leftJoin('drivers as d', fn ($j) => $j->on('d.user_id', '=', 'documents.user_id')->whereNull('d.deleted_at'))
             ->leftJoin('vehicles as v', 'v.id', '=', 'documents.vehicle_id')
+            ->when($partyTypeId, fn ($q) => $q->where('p.party_type_id', $partyTypeId))
+            ->when($documentTypeId, fn ($q) => $q->where('documents.document_type_id', $documentTypeId))
             ->when($state === 'waiting', fn ($q) => $q->whereIn('documents.verification_status_id', array_column(self::WAITING, 'value')))
             ->when($state === 'verified', fn ($q) => $q->where('documents.verification_status_id', VerificationStatus::Verified->value))
             ->when($state === 'rejected', fn ($q) => $q->where('documents.verification_status_id', VerificationStatus::Rejected->value))
@@ -91,8 +93,8 @@ class Document extends Model
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('p.display_name', 'like', $like)->orWhere('d.first_name', 'like', $like)
                 ->orWhere('d.last_name', 'like', $like)->orWhere('v.registration_number', 'like', $like)->orWhere('t.name', 'like', $like)))
             ->select(['documents.id', 't.name', 'documents.original_name', 'documents.number', 'documents.valid_upto', 'documents.verification_status_id',
-                'documents.version', 'documents.rejection_reason', 'documents.party_id', 'p.display_name', 'd.id as driver_id', 'd.first_name', 'd.last_name', 'v.registration_number'])
-            ->orderByDesc('documents.id')->paginate(25)->withQueryString();
+                'documents.version', 'documents.rejection_reason', 'documents.party_id', 'p.display_name', 'p.party_type_id', 'd.id as driver_id', 'd.first_name', 'd.last_name', 'v.registration_number'])
+            ->orderByDesc('documents.id')->paginate($perPage)->withQueryString();
     }
 
     public static function waitingCount(): int

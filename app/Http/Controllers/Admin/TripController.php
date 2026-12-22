@@ -17,7 +17,7 @@ class TripController extends Controller
     {
         $state = array_key_exists((string) $request->query('state'), self::STATES) ? (string) $request->query('state') : '';
         $search = trim((string) $request->query('q'));
-        $list = Trip::adminList($state, $search);
+        $list = Trip::adminList($state, $search, $this->perPage($request));
 
         $list->through(fn (Trip $t) => [
             'id' => $t->id, 'loadId' => $t->load_id, 'load' => $t->cargo?->load_code, 'carrier' => $t->carrier?->display_name,
@@ -26,6 +26,6 @@ class TripController extends Controller
             'received' => (float) $t->received,
         ]);
 
-        return Inertia::render('Admin/Trips', ['list' => $list, 'state' => $state, 'search' => $search, 'states' => self::STATES]);
+        return Inertia::render('Admin/Trips', ['list' => $list, 'state' => $state, 'search' => $search, 'states' => self::STATES, 'perPage' => $this->perPage($request)]);
     }
 }

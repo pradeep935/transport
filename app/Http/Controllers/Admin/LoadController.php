@@ -22,8 +22,9 @@ class LoadController extends Controller
             'q' => trim((string) $request->query('q')),
             'month' => preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $request->query('month')) ? $request->query('month') : null,
             'bids' => $request->query('bids') === 'pending',
+            'truckType' => (int) $request->query('truck_type'),
         ];
-        $list = Load::adminList($filters['status'], $filters['q'], $filters['month'], $filters['bids']);
+        $list = Load::adminList($filters['status'], $filters['q'], $filters['month'], $filters['bids'], $filters['truckType'], $this->perPage($request));
         $cities = City::namesOf($list->pluck('pickup_city_id')->merge($list->pluck('drop_city_id')));
 
         $list->through(fn (Load $l) => [
@@ -37,6 +38,8 @@ class LoadController extends Controller
         return Inertia::render('Admin/Loads', [
             'list' => $list,
             'filters' => $filters,
+            'perPage' => $this->perPage($request),
+            'truckTypes' => Master::options('vehicle_types'),
             'tabs' => collect(LoadStatus::cases())->map(fn ($s) => [$s->value, Master::name('load_statuses', $s->value), $counts[$s->value] ?? 0])
                 ->prepend([0, 'All', $counts->sum()]),
         ]);

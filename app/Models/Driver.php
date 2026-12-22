@@ -56,13 +56,16 @@ class Driver extends Model
     }
 
     /** Every driver with the transporter they are linked to, if any. */
-    public static function adminList(string $search)
+    public static function adminList(string $search, int $statusId = 0, string $worksWith = '', int $perPage = 25)
     {
         $like = '%'.addcslashes($search, '%_\\').'%';
 
         return static::with('user')->latest('id')
+            ->when($statusId, fn ($q) => $q->where('account_status_id', $statusId))
+            ->when($worksWith === 'owner', fn ($q) => $q->whereNotNull('party_id'))
+            ->when($worksWith === 'company', fn ($q) => $q->whereNull('party_id'))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)
                 ->orWhere('public_code', 'like', $like)->orWhereHas('user', fn ($u) => $u->where('mobile', 'like', $like))))
-            ->paginate(25)->withQueryString();
+            ->paginate($perPage)->withQueryString();
     }
 }

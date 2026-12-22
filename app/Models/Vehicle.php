@@ -65,15 +65,16 @@ class Vehicle extends Model
     }
 
     /** Every truck on the platform, narrowed by the admin's filters. */
-    public static function adminList(int $workStatusId, int $approvalId, string $search)
+    public static function adminList(int $workStatusId, int $approvalId, string $search, int $typeId = 0, int $perPage = 25)
     {
         $like = '%'.addcslashes($search, '%_\\').'%';
 
         return static::with('owner')->latest('id')
             ->when($workStatusId, fn ($q) => $q->where('vehicle_status_id', $workStatusId))
+            ->when($typeId, fn ($q) => $q->where('vehicle_type_id', $typeId))
             ->when($approvalId, fn ($q) => $q->where('account_status_id', $approvalId))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('registration_number', 'like', $like)->orWhereHas('owner', fn ($o) => $o->where('display_name', 'like', $like))))
-            ->paginate(25)->withQueryString();
+            ->paginate($perPage)->withQueryString();
     }
 
     /** Put a rejected vehicle back in the review queue. */

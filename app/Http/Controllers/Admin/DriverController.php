@@ -22,7 +22,9 @@ class DriverController extends Controller
     public function index(Request $request): Response
     {
         $search = trim((string) $request->query('q'));
-        $list = Driver::adminList($search);
+        $status = (int) $request->query('status');
+        $worksWith = in_array($request->query('works'), ['owner', 'company'], true) ? $request->query('works') : '';
+        $list = Driver::adminList($search, $status, $worksWith, $this->perPage($request));
         $companies = DriverAssociation::companiesOf($list->pluck('id'));
 
         $list->through(fn (Driver $d) => [
@@ -34,7 +36,10 @@ class DriverController extends Controller
             'works' => $d->party_id ? 'Owner driver' : ($companies->get($d->id)?->display_name ?? 'Not linked'),
         ]);
 
-        return Inertia::render('Admin/Drivers', ['list' => $list, 'search' => $search]);
+        return Inertia::render('Admin/Drivers', [
+            'list' => $list, 'search' => $search, 'status' => $status, 'works' => $worksWith, 'perPage' => $this->perPage($request),
+            'statuses' => collect(AccountStatus::cases())->reject(fn ($s) => $s === AccountStatus::Draft)->map(fn ($s) => [$s->value, Master::name('account_statuses', $s->value)])->values(),
+        ]);
     }
 
     public function show(Request $request, Driver $driver): Response|RedirectResponse

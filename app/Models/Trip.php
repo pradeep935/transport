@@ -108,7 +108,7 @@ class Trip extends Model
     }
 
     /** Every trip with what has been received for it. $state: "running", "completed", "cancelled" or "due". */
-    public static function adminList(string $state, string $search)
+    public static function adminList(string $state, string $search, int $perPage = 25)
     {
         $like = '%'.addcslashes($search, '%_\\').'%';
         $done = [TripStatus::Delivered->value, TripStatus::Closed->value];
@@ -121,7 +121,7 @@ class Trip extends Model
             ->when($state === 'cancelled', fn ($q) => $q->where('trip_status_id', TripStatus::Cancelled->value))
             ->when($state === 'due', fn ($q) => $q->where('trip_status_id', '!=', TripStatus::Cancelled->value)->whereRaw("$paid < trips.agreed_amount"))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->whereHas('cargo', fn ($l) => $l->where('load_code', 'like', $like))->orWhereHas('carrier', fn ($c) => $c->where('display_name', 'like', $like))))
-            ->paginate(25)->withQueryString();
+            ->paginate($perPage)->withQueryString();
     }
 
     /** Freight agreed in each month ("2026-12" => 125000.0), without cancelled trips. */
