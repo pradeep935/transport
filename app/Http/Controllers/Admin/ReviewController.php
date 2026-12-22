@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\AccountStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Admin;
 use App\Models\ApprovalRequest;
 use App\Models\AuditLog;
 use App\Models\Document;
@@ -132,12 +133,20 @@ class ReviewController extends Controller
         return back()->with('status', "{$vehicle->registration_number} saved.");
     }
 
-    public function audit(): Response
+    public function audit(Request $request): Response
     {
-        $list = AuditLog::listing();
+        $search = trim((string) $request->query('q'));
+        $table = (string) $request->query('table');
+        $adminId = (int) $request->query('admin');
+        $perPage = $this->perPage($request);
+        $list = AuditLog::listing($search, $table, $adminId, $perPage);
         $list->through(fn ($l) => ['id' => $l->id, 'at' => $this->day($l->created_at, true), 'by' => $l->name, 'action' => $l->action, 'subject' => "{$l->subject_table} #{$l->subject_id}", 'party' => $l->display_name, 'ip' => $l->ip_address]);
 
-        return Inertia::render('Admin/Audit', ['list' => $list, 'vehicleCount' => Vehicle::pendingApproval()->count()]);
+        return Inertia::render('Admin/Audit', [
+            'list' => $list, 'search' => $search, 'table' => $table, 'admin' => $adminId, 'perPage' => $perPage,
+            'tables' => AuditLog::tables(), 'admins' => Admin::orderBy('name')->get(['id', 'name']),
+            'vehicleCount' => Vehicle::pendingApproval()->count(),
+        ]);
     }
 
     private function day(?string $value, bool $time = false): ?string
