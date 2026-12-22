@@ -283,4 +283,32 @@ class WorkspaceTest extends TestCase
         $this->post("/app/posts/$post/report");
         $this->get('/app/community')->assertInertia(fn (Page $p) => $p->where('posts', fn ($posts) => ! collect($posts)->contains('id', $post)));
     }
+
+    public function test_community_feed_shows_comment_authors_and_private_media_and_owner_can_delete(): void
+    {
+        Storage::fake('local');
+        $this->as(self::OWNER)->post('/app/posts', ['post_type_id' => 2, 'body' => 'Truck photo', 'media' => UploadedFile::fake()->image('truck.jpg')])->assertSessionHasNoErrors();
+        $post = DB::table('posts')->max('id');
+        $this->post("/app/posts/$post/comments", ['body' => 'Nice truck'])->assertSessionHasNoErrors();
+
+        $this->get('/app/community')->assertInertia(fn (Page $p) => $p
+            ->where('posts.0.media.kind', 'image')
+            ->where('posts.0.mine', true)
+            ->where('posts.0.comments.0.text', 'Nice truck')
+            ->where('posts.0.comments.0.user', fn ($name) => $name !== 'Wheeltrack user'));
+        $this->get("/app/posts/$post/media")->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $this->post("/app/posts/$post/delete")->assertRedirect();
+        $this->get("/app/posts/$post/media")->assertNotFound();
+    }
+
+    public function test_only_the_author_can_delete_a_post_and_the_feed_can_be_filtered(): void
+    {
+        $this->as(self::OWNER)->post('/app/posts', ['post_type_id' => 3, 'body' => 'Holiday notice'])->assertSessionHasNoErrors();
+        $post = DB::table('posts')->max('id');
+
+        $this->as(self::MAKER)->post("/app/posts/$post/delete")->assertForbidden();
+        $this->get('/app/community?type=3')->assertInertia(fn (Page $p) => $p->where('posts', fn ($posts) => collect($posts)->contains('id', $post)));
+        $this->get('/app/community?type=1')->assertInertia(fn (Page $p) => $p->where('posts', fn ($posts) => ! collect($posts)->contains('id', $post)));
+    }
 }

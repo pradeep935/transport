@@ -30,6 +30,7 @@ Route::middleware(['auth', 'workspace'])->prefix('app')->group(function () {
     Route::get('fleet', [PageController::class, 'fleet'])->middleware('workspace:vehicles');
     Route::get('messages', [MessageController::class, 'index'])->middleware('workspace:messages');
     Route::get('documents/{document}', [FleetController::class, 'document']);
+    Route::get('posts/{post}/media', [CommunityController::class, 'media']);
 
     Route::get('company/profile', [CompanyController::class, 'profile'])->middleware('workspace:profile');
     Route::get('company/representatives', [CompanyController::class, 'representatives'])->middleware('workspace:representatives');
@@ -84,6 +85,7 @@ Route::middleware(['auth', 'workspace'])->prefix('app')->group(function () {
         Route::post('posts', [CommunityController::class, 'store']);
         Route::post('posts/{post}/like', [CommunityController::class, 'like']);
         Route::post('posts/{post}/comments', [CommunityController::class, 'comment']);
+        Route::post('posts/{post}/delete', [CommunityController::class, 'destroy']);
         Route::post('posts/{post}/report', [CommunityController::class, 'report']);
         Route::post('messages/{conversation}', [MessageController::class, 'store'])->middleware('workspace:messages');
     });

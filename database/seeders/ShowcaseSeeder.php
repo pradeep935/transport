@@ -359,7 +359,7 @@ class ShowcaseSeeder extends Seeder
                 $post->toggleLike($this->userOf($reader));
             }
             if ($i < 4) {
-                $post->addComment($this->userOf($i % 2 ? $carrier : $owner), ['Thanks for the update.', 'Noted, we will start early.', 'Can we book a morning slot?', 'Sending details in a message.'][$i]);
+                $post->addComment($this->userOf($i % 2 ? $carrier : $owner), ($i % 2 ? $carrier : $owner)->id, ['Thanks for the update.', 'Noted, we will start early.', 'Can we book a morning slot?', 'Sending details in a message.'][$i]);
             }
         }
 
