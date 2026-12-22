@@ -6,7 +6,8 @@
  */
 return [
     'languages' => ['en' => ['English', 'अंग्रेज़ी'], 'hi' => ['Hindi', 'हिंदी']],
-    'party_types' => ['manufacturer' => ['Manufacturer / Supplier', 'निर्माता / सप्लायर'], 'transporter' => ['Transporter / Shipper', 'ट्रांसपोर्टर / शिपर'], 'owner_driver' => ['Owner Driver', 'वाहन मालिक ड्राइवर']],
+    'party_types' => ['manufacturer' => ['Manufacturer / Supplier', 'निर्माता / सप्लायर'], 'transporter' => ['Transporter / Shipper', 'ट्रांसपोर्टर / शिपर'], 'owner_driver' => ['Owner Driver', 'वाहन मालिक ड्राइवर'],
+        'partner_oem_parts' => ['OEM / Parts', 'ओईएम / पार्ट्स'], 'partner_insurance' => ['Insurance', 'बीमा'], 'partner_gps' => ['GPS Companies', 'जीपीएस कंपनियां'], 'partner_vehicle_manufacturer' => ['Vehicle Manufacturer', 'वाहन निर्माता']],
 
     'account_statuses' => ['draft' => ['Draft', 'ड्राफ़्ट'], 'pending_review' => ['Pending review', 'समीक्षा लंबित'], 'info_required' => ['Information required', 'जानकारी चाहिए'], 'rejected' => ['Rejected', 'अस्वीकृत'], 'approved' => ['Approved', 'स्वीकृत'], 'suspended' => ['Suspended', 'निलंबित']],
     'verification_statuses' => ['not_started' => ['Not started', 'शुरू नहीं'], 'pending' => ['Pending', 'लंबित'], 'under_review' => ['Under review', 'समीक्षा में'], 'verified' => ['Verified', 'सत्यापित'], 'failed' => ['Failed', 'असफल'], 'rejected' => ['Rejected', 'अस्वीकृत']],
