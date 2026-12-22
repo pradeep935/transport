@@ -38,9 +38,11 @@ class DocumentController extends Controller
                 'validUpto' => $d->valid_upto ? date('d M Y', strtotime($d->valid_upto)) : null,
                 'expired' => $d->valid_upto && $d->valid_upto < date('Y-m-d'),
                 'status' => Master::name('verification_statuses', $d->verification_status_id), 'reason' => $d->rejection_reason,
-                'owner' => $d->registration_number ?? ($d->display_name ?? $person),
-                'account' => $d->party_type_id ? Master::name('party_types', $d->party_type_id) : 'Company driver',
-                'link' => $d->party_id ? "/admin/accounts/{$d->party_id}" : ($d->driver_id ? "/admin/drivers/{$d->driver_id}" : null),
+                'owner' => $d->display_name ?? $d->vehicle_owner ?? ($person ?: 'Company driver'),
+                'account' => implode(' · ', array_filter([$d->public_code ?? $d->vehicle_owner_code, Master::name('party_types', $d->party_type_id ?? $d->vehicle_owner_type)])) ?: 'Company driver',
+                'about' => $d->registration_number ? "Truck {$d->registration_number}" : ($d->driver_id && ! $d->party_id ? "Driver {$person}" : 'Company paper'),
+                'aboutKind' => $d->registration_number ? 'truck' : ($d->driver_id && ! $d->party_id ? 'driver' : 'company'),
+                'link' => ($d->party_id ?? $d->owner_party_id) ? '/admin/accounts/'.($d->party_id ?? $d->owner_party_id) : ($d->driver_id ? "/admin/drivers/{$d->driver_id}" : null),
             ];
         });
 

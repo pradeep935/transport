@@ -71,6 +71,18 @@ class AdminDocumentTest extends TestCase
             ->assertInertia(fn (Page $page) => $page->component('Admin/Documents')->has('list.data', 1)->where('list.data.0.id', $submitted->id));
     }
 
+    public function test_the_list_says_whose_document_it_is_with_the_account_id_and_what_it_is_about(): void
+    {
+        $carrier = $this->carrier();
+        $this->document(['party_id' => $carrier->id], VerificationStatus::Pending);
+
+        $this->actingAs($this->admin(), 'admin')->get('/admin/documents')
+            ->assertInertia(fn (Page $page) => $page
+                ->where('list.data.0.owner', $carrier->display_name)
+                ->where('list.data.0.account', fn ($account) => str_contains($account, $carrier->public_code))
+                ->where('list.data.0.aboutKind', 'company'));
+    }
+
     public function test_admin_verifies_a_document_and_rejecting_needs_a_reason(): void
     {
         $document = $this->document(['party_id' => $this->carrier()->id]);

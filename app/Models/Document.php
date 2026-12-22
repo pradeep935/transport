@@ -61,6 +61,7 @@ class Document extends Model
     {
         return static::withTrashed()->join('document_types as t', 't.id', '=', 'documents.document_type_id')
             ->leftJoin('vehicles as v', 'v.id', '=', 'documents.vehicle_id')
+            ->leftJoin('parties as vo', 'vo.id', '=', 'v.owner_party_id')
             ->where('documents.party_id', $partyId)->whereNull('documents.trip_id')->whereNull('documents.user_id')
             ->orderByDesc('documents.id')->toBase()
             ->get(['documents.id', 'documents.document_type_id', 'documents.vehicle_id', 't.name', 't.applies_to', 'v.registration_number', 'documents.original_name', 'documents.version', 'documents.valid_upto', 'documents.verification_status_id', 'documents.deleted_at', 'documents.created_at', 'documents.rejection_reason']);
@@ -84,16 +85,16 @@ class Document extends Model
             ->leftJoin('parties as p', 'p.id', '=', 'documents.party_id')
             ->leftJoin('drivers as d', fn ($j) => $j->on('d.user_id', '=', 'documents.user_id')->whereNull('d.deleted_at'))
             ->leftJoin('vehicles as v', 'v.id', '=', 'documents.vehicle_id')
-            ->when($partyTypeId, fn ($q) => $q->where('p.party_type_id', $partyTypeId))
+            ->when($partyTypeId, fn ($q) => $q->whereRaw('coalesce(p.party_type_id, vo.party_type_id) = ?', [$partyTypeId]))
             ->when($documentTypeId, fn ($q) => $q->where('documents.document_type_id', $documentTypeId))
             ->when($state === 'waiting', fn ($q) => $q->whereIn('documents.verification_status_id', array_column(self::WAITING, 'value')))
             ->when($state === 'verified', fn ($q) => $q->where('documents.verification_status_id', VerificationStatus::Verified->value))
             ->when($state === 'rejected', fn ($q) => $q->where('documents.verification_status_id', VerificationStatus::Rejected->value))
             ->when($state === 'expired', fn ($q) => $q->where('documents.valid_upto', '<', date('Y-m-d')))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('p.display_name', 'like', $like)->orWhere('d.first_name', 'like', $like)
-                ->orWhere('d.last_name', 'like', $like)->orWhere('v.registration_number', 'like', $like)->orWhere('t.name', 'like', $like)))
+                ->orWhere('d.last_name', 'like', $like)->orWhere('v.registration_number', 'like', $like)->orWhere('t.name', 'like', $like)->orWhere('vo.display_name', 'like', $like)->orWhere('p.public_code', strtoupper($search))))
             ->select(['documents.id', 't.name', 'documents.original_name', 'documents.number', 'documents.valid_upto', 'documents.verification_status_id',
-                'documents.version', 'documents.rejection_reason', 'documents.party_id', 'p.display_name', 'p.party_type_id', 'd.id as driver_id', 'd.first_name', 'd.last_name', 'v.registration_number'])
+                'documents.version', 'documents.rejection_reason', 'documents.party_id', 'p.display_name', 'p.party_type_id', 'p.public_code', 'vo.display_name as vehicle_owner', 'vo.party_type_id as vehicle_owner_type', 'vo.public_code as vehicle_owner_code', 'v.owner_party_id', 'd.id as driver_id', 'd.first_name', 'd.last_name', 'v.registration_number'])
             ->orderByDesc('documents.id')->paginate($perPage)->withQueryString();
     }
 

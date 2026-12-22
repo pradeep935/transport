@@ -14,8 +14,9 @@ const headers = ['Document', ...(props.showOwner ? ['Belongs to'] : []), 'Number
     <DataTable v-slot="{ row }" :headers="headers" :rows="documents" empty="No documents.">
         <td><strong>{{ row.type }}</strong><br><small>{{ row.file }} · v{{ row.version }}</small></td>
         <td v-if="showOwner">
-            <Link v-if="row.link" :href="row.link" data-no-translate>{{ row.owner }}</Link><span v-else data-no-translate>{{ row.owner }}</span>
+            <strong><Link v-if="row.link" :href="row.link" data-no-translate>{{ row.owner }}</Link><span v-else data-no-translate>{{ row.owner }}</span></strong>
             <br><small>{{ row.account }}</small>
+            <br><small class="doc-about">{{ { truck: '🚚', driver: '👤', company: '🏢' }[row.aboutKind] }} {{ row.about }}</small>
         </td>
         <td>{{ row.number || '—' }}</td>
         <td>{{ row.validUpto || '—' }} <Badge v-if="row.expired" tone="red">Expired</Badge></td>
@@ -29,3 +30,7 @@ const headers = ['Document', ...(props.showOwner ? ['Belongs to'] : []), 'Number
         </td>
     </DataTable>
 </template>
+
+<style scoped>
+.doc-about { color: #475467; font-weight: 600; }
+</style>
