@@ -30,15 +30,15 @@ const clear = () => {
 <template>
     <form class="op-filterbar" role="search" @submit.prevent="apply">
         <label v-for="s in selects" :key="s.param" class="op-field"><span>{{ s.label }}</span>
-            <select v-model="values[s.param]" @change="apply">
+            <select v-model="values[s.param]">
                 <option v-for="[value, name] in s.options" :key="value" :value="value">{{ name }}</option>
             </select>
         </label>
         <label class="op-field"><span>Rows per page</span>
-            <select v-model.number="size" @change="apply"><option :value="25">25</option><option :value="50">50</option><option :value="100">100</option></select>
+            <select v-model.number="size"><option :value="25">25</option><option :value="50">50</option><option :value="100">100</option></select>
         </label>
         <label class="op-field op-search-field"><span>Search</span><input v-model="query" :placeholder="placeholder"></label>
-        <button class="btn co-small" type="submit">Search</button>
+        <button class="btn co-small" type="submit">Filter</button>
         <button v-if="isFiltered" class="btn-ghost co-small" type="button" @click="clear">Clear filters</button>
     </form>
 </template>
